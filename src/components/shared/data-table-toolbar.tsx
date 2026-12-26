@@ -1,0 +1,135 @@
+"use client";
+
+import { TABLE_CONFIG } from "@/constants";
+import type { DataTableToolbarProps } from "@/types";
+import { ArrowRight, ArrowUpDown, ChevronDown, Download, RotateCcw, Search } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+export function DataTableToolbar({
+  sortOrder,
+  onToggleSort,
+  searchQuery,
+  onSearchChange,
+  searchPlaceholder = "Search records...",
+  filters = [],
+  viewAllHref,
+  onExport,
+  onRefresh,
+  onReset,
+}: DataTableToolbarProps) {
+  const [localSearch, setLocalSearch] = useState(searchQuery ?? "");
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  useEffect(() => {
+    setLocalSearch(searchQuery ?? "");
+  }, [searchQuery]);
+
+  useEffect(() => {
+    if (!onSearchChange) return;
+    const timer = window.setTimeout(() => {
+      onSearchChange(localSearch);
+    }, TABLE_CONFIG.SEARCH_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [localSearch, onSearchChange]);
+
+  const handleResetAndRefresh = async () => {
+    setLocalSearch("");
+    onReset?.();
+    if (!onRefresh) return;
+    setIsRefreshing(true);
+    try {
+      await onRefresh();
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  return (
+    <div className="border-b border-outline-variant px-4 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+      {/* Left + Center Controls on One Line */}
+      <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 flex-1 min-w-0">
+        <button
+          type="button"
+          onClick={onToggleSort}
+          aria-label={`Sort ${sortOrder === "desc" ? "oldest first" : "newest first"}`}
+          title={sortOrder === "desc" ? "Newest first (click for oldest first)" : "Oldest first"}
+          className={`h-9 w-8 shrink-0 inline-flex items-center justify-center rounded-md transition-colors cursor-pointer ${
+            sortOrder === "asc"
+              ? "text-primary bg-primary/10"
+              : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low"
+          }`}
+        >
+          <ArrowUpDown className="w-4 h-4" />
+        </button>
+
+        {onSearchChange ? (
+          <div className="relative flex-1 min-w-[130px] max-w-xs">
+            <Search className="w-4 h-4 text-outline absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              aria-label={searchPlaceholder}
+              value={localSearch}
+              onChange={(e) => setLocalSearch(e.target.value)}
+              placeholder={searchPlaceholder}
+              className="w-full h-9 pl-8 pr-2.5 rounded-md border border-outline-variant bg-surface-container-low text-xs text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none"
+            />
+          </div>
+        ) : null}
+
+        {filters.map((filter) => (
+          <div key={filter.id} className="relative shrink-0">
+            <select
+              aria-label={filter.ariaLabel}
+              value={filter.value}
+              onChange={(e) => filter.onChange(e.target.value)}
+              className="h-9 appearance-none rounded-md border border-outline-variant bg-surface-container-low pl-3 pr-8 text-xs font-medium text-on-surface cursor-pointer hover:bg-surface-container transition-colors focus:outline-none"
+            >
+              {filter.options.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-on-surface-variant pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+          </div>
+        ))}
+      </div>
+
+      {/* Right Controls */}
+      <div className="flex items-center gap-1.5 shrink-0">
+        {viewAllHref ? (
+          <Link
+            href={viewAllHref}
+            className="h-9 inline-flex items-center gap-1.5 px-3 rounded-md border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-xs font-semibold text-on-surface"
+          >
+            <span>View all</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        ) : null}
+
+        {onExport ? (
+          <button
+            type="button"
+            onClick={onExport}
+            className="h-9 inline-flex items-center gap-1.5 px-3 rounded-md border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-xs font-semibold text-on-surface cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export</span>
+          </button>
+        ) : null}
+
+        <button
+          type="button"
+          onClick={handleResetAndRefresh}
+          disabled={isRefreshing}
+          title="Reset filters and refresh"
+          aria-label="Reset filters and refresh"
+          className="h-9 w-8 inline-flex items-center justify-center rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer disabled:opacity-50"
+        >
+          <RotateCcw className="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  );
+}
