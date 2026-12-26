@@ -10,6 +10,17 @@ It turns unordered plain-text and HTML bank alert emails into a verified, chrono
 
 ---
 
+## Live Deployment
+
+- **Web App (Vercel):** https://ark-treasury-client.vercel.app
+- **API Server (Render):** https://ark-treasury-api.onrender.com
+
+For production on Vercel, set:
+- `NEXT_PUBLIC_API_BASE_URL="https://ark-treasury-api.onrender.com"`
+- `NEXT_PUBLIC_APP_URL="https://ark-treasury-client.vercel.app"`
+
+---
+
 ## Architecture
 
 `client/` and `server/` are **100% standalone, independently deployable** projects:
