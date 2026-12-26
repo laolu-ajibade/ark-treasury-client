@@ -280,7 +280,7 @@ function CopilotContent() {
       >
         <div className="w-full flex items-center justify-between gap-2">
           {turns.length > 0 ? (
-            <span className="text-[11px] font-medium text-on-surface-variant">
+            <span className="text-[11px] font-mono font-medium text-on-surface-variant">
               {turns[0]?.timestamp}
             </span>
           ) : (
