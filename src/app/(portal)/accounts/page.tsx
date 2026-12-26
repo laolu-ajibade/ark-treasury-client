@@ -131,7 +131,7 @@ export default function AccountsPage() {
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to transactions</span>
+            <span>Back to ledgers</span>
           </Link>
           <h1 className="text-2xl font-semibold text-on-surface">Account registry</h1>
         </div>

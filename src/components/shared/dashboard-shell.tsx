@@ -30,7 +30,7 @@ import { useEffect, useRef, useState } from "react";
 
 const NAV_ITEMS = [
   { href: ROUTES.DASHBOARD, label: "Overview", icon: LayoutDashboard },
-  { href: ROUTES.TRANSACTIONS, label: "Transactions & Accounts", icon: Building2 },
+  { href: ROUTES.TRANSACTIONS, label: "Ledgers & Accounts", icon: Building2 },
   { href: ROUTES.INGESTION, label: "Email Ingestion", icon: UploadCloud },
   { href: ROUTES.QUARANTINE, label: "Quarantine Queue", icon: FileWarning },
   { href: ROUTES.ALERTS, label: "Risk Alerts", icon: AlertTriangle },
@@ -106,13 +106,15 @@ export function DashboardShell({ children }: DashboardShellProps) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`min-h-11 flex items-center gap-3 px-3 py-2.5 rounded-[12px] text-sm font-medium transition-colors duration-150 ease-out ${
+                className={`min-h-11 flex items-center gap-3 px-3 py-2.5 rounded-[12px] text-sm font-bold transition-colors duration-150 ease-out ${
                   active
                     ? "bg-primary text-on-primary"
-                    : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+                    : "text-on-surface hover:bg-surface-container-high hover:text-primary"
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0" />
+                <Icon
+                  className={`w-4 h-4 shrink-0 ${active ? "text-on-primary" : "text-primary"}`}
+                />
                 <span>{item.label}</span>
               </Link>
             );
@@ -141,7 +143,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
               setHelpModalOpen(true);
             }}
             aria-label="How Ark Treasury works"
-            className="w-full min-h-11 flex items-center gap-2.5 px-3 py-2 rounded-[12px] text-sm font-medium text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors cursor-pointer"
+            className="w-full min-h-11 flex items-center gap-2.5 px-3 py-2 rounded-[12px] text-sm font-bold text-on-surface hover:bg-surface-container-high hover:text-primary transition-colors cursor-pointer"
           >
             <HelpCircle className="w-4 h-4 text-primary shrink-0" />
             <span>How it works</span>

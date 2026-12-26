@@ -4,6 +4,7 @@ import { DataTableToolbar } from "@/components/shared/data-table-toolbar";
 import { PortalLoadingState } from "@/components/shared/portal-loading-state";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { TablePagination } from "@/components/shared/table-pagination";
+import { useToast } from "@/components/shared/toast-provider";
 import { TABLE_CONFIG } from "@/constants";
 import type { LedgerTableProps, SortOrder } from "@/types";
 import { formatCurrency } from "@/utils/currency";
@@ -20,6 +21,7 @@ export function LedgerTable({
   onRefresh,
   serverPagination,
 }: LedgerTableProps) {
+  const { showToast } = useToast();
   const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
   const [searchQuery, setSearchQuery] = useState("");
   const [directionFilter, setDirectionFilter] = useState("");
@@ -77,6 +79,11 @@ export function LedgerTable({
     : filteredAndSorted.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   const handleExportCsv = () => {
+    if (filteredAndSorted.length === 0) {
+      showToast("info", "Currently this register is empty.");
+      return;
+    }
+
     const header = [
       "Time (WAT)",
       "Reference",
@@ -171,7 +178,7 @@ export function LedgerTable({
           },
         ]}
         viewAllHref={viewAllHref}
-        onExport={filteredAndSorted.length > 0 ? handleExportCsv : undefined}
+        onExport={handleExportCsv}
         onRefresh={onRefresh}
         onReset={() => {
           if (serverPagination) {

@@ -115,10 +115,11 @@ export function DataTableToolbar({
           <button
             type="button"
             onClick={onExport}
-            className="h-9 inline-flex items-center gap-1.5 px-3 rounded-md border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-xs font-semibold text-on-surface cursor-pointer"
+            title="Export CSV"
+            aria-label="Export CSV"
+            className="h-9 w-8 inline-flex items-center justify-center rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5" />
-            <span>Export</span>
+            <Download className="w-4 h-4" />
           </button>
         ) : null}
 

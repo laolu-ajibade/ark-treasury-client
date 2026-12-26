@@ -31,14 +31,21 @@ export default function AccountLedgerPage() {
             <span>Back to accounts</span>
           </Link>
           <h1 className="text-2xl font-semibold text-on-surface">
-            {account ? `${account.entityName} (${account.accountMask})` : "Account ledger"}
+            {account ? (
+              <>
+                {account.entityName}{" "}
+                <span className="font-mono font-bold text-primary">({account.accountMask})</span>
+              </>
+            ) : (
+              "Account ledger"
+            )}
           </h1>
         </div>
 
         {account ? (
           <div className="bg-surface-container-lowest border border-outline-variant rounded-[12px] px-4 py-3 text-right">
             <p className="text-xs text-on-surface-variant">Estimated closing balance</p>
-            <p className="text-lg font-bold tabular-nums text-on-surface">
+            <p className="text-lg font-bold tabular-nums text-lime-600">
               {formatCurrency(account.estimatedBalance)}
             </p>
           </div>
