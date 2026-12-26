@@ -18,21 +18,37 @@ export function LedgerTable({
   viewAllHref,
   onInspectSource,
   onRefresh,
+  serverPagination,
 }: LedgerTableProps) {
   const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
   const [searchQuery, setSearchQuery] = useState("");
   const [directionFilter, setDirectionFilter] = useState("");
+  const [accountStatusFilter, setAccountStatusFilter] = useState("");
   const [page, setPage] = useState(1);
 
+  const activeSort = serverPagination ? serverPagination.sortOrder : sortOrder;
+  const activeSearch = serverPagination ? serverPagination.searchQuery : searchQuery;
+  const activeDirection = serverPagination ? serverPagination.directionFilter : directionFilter;
+  const activeAccountStatus = serverPagination
+    ? serverPagination.accountStatusFilter
+    : accountStatusFilter;
+
   const filteredAndSorted = useMemo(() => {
+    if (serverPagination) {
+      return transactions;
+    }
     const q = searchQuery.trim().toLowerCase();
     const filtered = transactions.filter((tx) => {
       if (directionFilter && tx.direction !== directionFilter) return false;
+      if (accountStatusFilter === "DELETED" && !tx.accountIsDeleted) return false;
+      if (accountStatusFilter === "ACTIVE" && tx.accountIsDeleted) return false;
       if (!q) return true;
       return (
         tx.reference.toLowerCase().includes(q) ||
         tx.counterparty.toLowerCase().includes(q) ||
-        tx.narration.toLowerCase().includes(q)
+        tx.narration.toLowerCase().includes(q) ||
+        tx.accountName.toLowerCase().includes(q) ||
+        tx.accountMask.toLowerCase().includes(q)
       );
     });
 
@@ -40,13 +56,25 @@ export function LedgerTable({
       return [...filtered].reverse();
     }
     return filtered;
-  }, [transactions, searchQuery, directionFilter, sortOrder]);
+  }, [
+    serverPagination,
+    transactions,
+    searchQuery,
+    directionFilter,
+    accountStatusFilter,
+    sortOrder,
+  ]);
 
   const pageSize = maxVisibleRows ?? TABLE_CONFIG.DEFAULT_PAGE_SIZE;
-  const totalPages = Math.max(1, Math.ceil(filteredAndSorted.length / pageSize));
-  const safePage = Math.min(page, totalPages);
+  const totalPages = serverPagination
+    ? serverPagination.totalPages
+    : Math.max(1, Math.ceil(filteredAndSorted.length / pageSize));
+  const safePage = serverPagination ? serverPagination.page : Math.min(page, totalPages);
+  const totalItems = serverPagination ? serverPagination.totalItems : filteredAndSorted.length;
 
-  const visibleRows = filteredAndSorted.slice((safePage - 1) * pageSize, safePage * pageSize);
+  const visibleRows = serverPagination
+    ? filteredAndSorted
+    : filteredAndSorted.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   const handleExportCsv = () => {
     const header = [
@@ -86,22 +114,36 @@ export function LedgerTable({
   return (
     <div className="overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest shadow-card">
       <DataTableToolbar
-        sortOrder={sortOrder}
-        onToggleSort={() => setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"))}
-        searchQuery={searchQuery}
+        sortOrder={activeSort}
+        onToggleSort={() => {
+          if (serverPagination) {
+            serverPagination.onToggleSort();
+          } else {
+            setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
+          }
+        }}
+        searchQuery={activeSearch}
         onSearchChange={(q) => {
-          setSearchQuery(q);
-          setPage(1);
+          if (serverPagination) {
+            serverPagination.onSearchChange(q);
+          } else {
+            setSearchQuery(q);
+            setPage(1);
+          }
         }}
         searchPlaceholder="Search reference, counterparty, narration..."
         filters={[
           {
             id: "ledger-direction",
             ariaLabel: "Filter by transaction direction",
-            value: directionFilter,
+            value: activeDirection,
             onChange: (val) => {
-              setDirectionFilter(val);
-              setPage(1);
+              if (serverPagination) {
+                serverPagination.onDirectionChange(val);
+              } else {
+                setDirectionFilter(val);
+                setPage(1);
+              }
             },
             options: [
               { label: "All directions", value: "" },
@@ -109,15 +151,38 @@ export function LedgerTable({
               { label: "Debits only", value: "DEBIT" },
             ],
           },
+          {
+            id: "ledger-account-status",
+            ariaLabel: "Filter by account status",
+            value: activeAccountStatus,
+            onChange: (val) => {
+              if (serverPagination) {
+                serverPagination.onAccountStatusChange(val);
+              } else {
+                setAccountStatusFilter(val);
+                setPage(1);
+              }
+            },
+            options: [
+              { label: "All accounts", value: "" },
+              { label: "Active accounts", value: "ACTIVE" },
+              { label: "Deleted accounts", value: "DELETED" },
+            ],
+          },
         ]}
         viewAllHref={viewAllHref}
         onExport={filteredAndSorted.length > 0 ? handleExportCsv : undefined}
         onRefresh={onRefresh}
         onReset={() => {
-          setSearchQuery("");
-          setDirectionFilter("");
-          setSortOrder("asc");
-          setPage(1);
+          if (serverPagination) {
+            serverPagination.onReset();
+          } else {
+            setSearchQuery("");
+            setDirectionFilter("");
+            setAccountStatusFilter("");
+            setSortOrder("asc");
+            setPage(1);
+          }
         }}
       />
 
@@ -126,10 +191,11 @@ export function LedgerTable({
           No verified transactions match the current filter.
         </p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto no-scrollbar">
           <table className="w-full text-left text-xs">
             <thead className="bg-surface-container-low text-on-surface-variant border-b border-outline-variant">
               <tr>
+                <th className="px-4 py-3 font-semibold w-12">#</th>
                 <th className="px-4 py-3 font-semibold">Time (WAT)</th>
                 <th className="px-4 py-3 font-semibold">Reference</th>
                 <th className="px-4 py-3 font-semibold">Counterparty &amp; Narration</th>
@@ -141,7 +207,7 @@ export function LedgerTable({
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant">
-              {visibleRows.map((tx) => (
+              {visibleRows.map((tx, index) => (
                 <tr
                   key={tx.id}
                   tabIndex={0}
@@ -154,11 +220,21 @@ export function LedgerTable({
                   }}
                   className="hover:bg-surface-container-low/60 cursor-pointer"
                 >
+                  <td className="px-4 py-3 font-mono tabular-nums text-on-surface-variant whitespace-nowrap">
+                    {(safePage - 1) * pageSize + index + 1}
+                  </td>
                   <td className="px-4 py-3 font-mono text-on-surface-variant whitespace-nowrap">
                     {tx.transactionTimeWat}
                   </td>
                   <td className="px-4 py-3 font-mono font-semibold text-on-surface whitespace-nowrap">
-                    {truncateWithEllipsis(tx.reference, TABLE_CONFIG.MAX_REFERENCE_LENGTH)}
+                    <p>{truncateWithEllipsis(tx.reference, TABLE_CONFIG.MAX_REFERENCE_LENGTH)}</p>
+                    <p
+                      className={`text-[11px] font-sans font-medium ${
+                        tx.accountIsDeleted ? "text-error" : "text-on-surface-variant"
+                      }`}
+                    >
+                      {tx.accountName} ({tx.accountMask})
+                    </p>
                   </td>
                   <td className="px-4 py-3">
                     <p className="font-semibold text-on-surface">
@@ -208,9 +284,15 @@ export function LedgerTable({
       <TablePagination
         page={safePage}
         totalPages={totalPages}
-        totalItems={filteredAndSorted.length}
+        totalItems={totalItems}
         itemLabel="records"
-        onPageChange={setPage}
+        onPageChange={(nextPage) => {
+          if (serverPagination) {
+            serverPagination.onPageChange(nextPage);
+          } else {
+            setPage(nextPage);
+          }
+        }}
       />
     </div>
   );

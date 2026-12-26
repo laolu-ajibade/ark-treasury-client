@@ -45,10 +45,6 @@ export default function RiskAlertsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold text-on-surface">Risk alert monitoring</h1>
-        <p className="text-sm text-on-surface-variant mt-1">
-          Deterministic alerts for balances below liquidity floor and outgoing transfers above
-          threshold.
-        </p>
       </div>
 
       <AlertsTable

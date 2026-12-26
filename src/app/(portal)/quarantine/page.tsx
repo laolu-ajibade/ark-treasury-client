@@ -60,10 +60,6 @@ export default function QuarantinePage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold text-on-surface">Data-quality quarantine queue</h1>
-        <p className="text-sm text-on-surface-variant mt-1">
-          Duplicates, failed attempts, incomplete amounts, unmapped accounts, and maintenance
-          notices isolated from posted balances.
-        </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

@@ -81,10 +81,6 @@ export default function IngestionPage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-semibold text-on-surface">Email &amp; screenshot ingestion</h1>
-        <p className="text-sm text-on-surface-variant mt-1">
-          Drag and drop .mbox, .csv, or bank alert screenshots (.png, .jpg, .webp). Incremental and
-          cross-format uploads never double-count verified transactions.
-        </p>
       </div>
 
       <form
@@ -162,10 +158,11 @@ export default function IngestionPage() {
             No ingestion batches recorded yet. Upload your first export above.
           </p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto no-scrollbar">
             <table className="w-full text-left text-xs">
               <thead className="bg-surface-container-low text-on-surface-variant border-b border-outline-variant">
                 <tr>
+                  <th className="px-4 py-3 font-semibold w-12">#</th>
                   <th className="px-4 py-3 font-semibold">Filename</th>
                   <th className="px-4 py-3 font-semibold">Format</th>
                   <th className="px-4 py-3 font-semibold">Status</th>
@@ -177,8 +174,11 @@ export default function IngestionPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant">
-                {visibleBatches.map((batch) => (
+                {visibleBatches.map((batch, index) => (
                   <tr key={batch.id} className="hover:bg-surface-container-low/60">
+                    <td className="px-4 py-3 font-mono tabular-nums text-on-surface-variant whitespace-nowrap">
+                      {(safePage - 1) * TABLE_CONFIG.DEFAULT_PAGE_SIZE + index + 1}
+                    </td>
                     <td className="px-4 py-3 font-mono text-on-surface">{batch.filename}</td>
                     <td className="px-4 py-3 font-mono text-on-surface-variant">{batch.format}</td>
                     <td className="px-4 py-3">

@@ -26,11 +26,14 @@ export function AlertsTable({
 }: AlertsTableProps) {
   const [sortOrder, setSortOrder] = useState<SortOrder>("desc");
   const [searchQuery, setSearchQuery] = useState("");
+  const [accountStatusFilter, setAccountStatusFilter] = useState("");
   const [page, setPage] = useState(1);
 
   const filteredAndSorted = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const filtered = alerts.filter((a) => {
+      if (accountStatusFilter === "DELETED" && !a.accountIsDeleted) return false;
+      if (accountStatusFilter === "ACTIVE" && a.accountIsDeleted) return false;
       if (!q) return true;
       return (
         a.message.toLowerCase().includes(q) ||
@@ -43,7 +46,7 @@ export function AlertsTable({
       return [...filtered].reverse();
     }
     return filtered;
-  }, [alerts, searchQuery, sortOrder]);
+  }, [alerts, searchQuery, accountStatusFilter, sortOrder]);
 
   const totalPages = Math.max(
     1,
@@ -98,12 +101,27 @@ export function AlertsTable({
               { label: "Large outgoing", value: "LARGE_OUTGOING_TRANSFER" },
             ],
           },
+          {
+            id: "alert-account-status",
+            ariaLabel: "Filter by account status",
+            value: accountStatusFilter,
+            onChange: (val) => {
+              setAccountStatusFilter(val);
+              setPage(1);
+            },
+            options: [
+              { label: "All accounts", value: "" },
+              { label: "Active accounts", value: "ACTIVE" },
+              { label: "Deleted accounts", value: "DELETED" },
+            ],
+          },
         ]}
         onRefresh={onRefresh}
         onReset={() => {
           setSearchQuery("");
           onStatusChange("OPEN");
           onRuleChange("");
+          setAccountStatusFilter("");
           setSortOrder("desc");
           setPage(1);
         }}

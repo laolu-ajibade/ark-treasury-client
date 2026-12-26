@@ -41,10 +41,6 @@ export default function CopilotPage() {
         <h1 className="text-2xl font-semibold text-on-surface">
           AI financial intelligence copilot
         </h1>
-        <p className="text-sm text-on-surface-variant mt-1">
-          Grounded cash-flow briefings, counterparty insights, and Q&amp;A citing verified ledger
-          records only.
-        </p>
       </div>
 
       {isLoading ? (

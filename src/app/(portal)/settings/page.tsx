@@ -187,9 +187,6 @@ export default function SettingsPage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-semibold text-on-surface">Settings</h1>
-        <p className="text-sm text-on-surface-variant mt-1">
-          Manage your operator profile, business details, photo, and account password.
-        </p>
       </div>
 
       {/* Section 1: Account & Business Profile */}

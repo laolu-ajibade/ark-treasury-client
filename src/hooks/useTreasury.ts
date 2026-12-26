@@ -1,6 +1,6 @@
 "use client";
 
-import { QUERY_KEYS } from "@/constants";
+import { CACHE_STALE_MS, QUERY_KEYS } from "@/constants";
 import {
   askIntelligenceQuestion,
   fetchIntelligenceSummary,
@@ -8,10 +8,13 @@ import {
 import {
   acknowledgeAlert,
   createAccount,
+  deleteAccount,
   dismissException,
   fetchAccountLedger,
   fetchAccounts,
   fetchAlerts,
+  fetchAllTransactions,
+  fetchAuditLogs,
   fetchExceptions,
   fetchIngestionBatches,
   fetchPortfolioSummary,
@@ -35,6 +38,7 @@ export function useAccounts() {
   return useQuery({
     queryKey: QUERY_KEYS.ACCOUNTS,
     queryFn: fetchAccounts,
+    staleTime: CACHE_STALE_MS.REFERENCE_LOOKUP,
   });
 }
 
@@ -45,6 +49,7 @@ export function useCreateAccount() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: QUERY_KEYS.ACCOUNTS });
       qc.invalidateQueries({ queryKey: QUERY_KEYS.PORTFOLIO });
+      qc.invalidateQueries({ queryKey: ["audit"] });
     },
   });
 }
@@ -59,6 +64,23 @@ export function useUpdateAccount() {
       qc.invalidateQueries({ queryKey: QUERY_KEYS.PORTFOLIO });
       qc.invalidateQueries({ queryKey: ["alerts"] });
       qc.invalidateQueries({ queryKey: ["ledger"] });
+      qc.invalidateQueries({ queryKey: ["audit"] });
+    },
+  });
+}
+
+export function useDeleteAccount() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, deleteRecords }: { id: string; deleteRecords: boolean }) =>
+      deleteAccount(id, deleteRecords),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.ACCOUNTS });
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.PORTFOLIO });
+      qc.invalidateQueries({ queryKey: ["alerts"] });
+      qc.invalidateQueries({ queryKey: ["ledger"] });
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.INTELLIGENCE_SUMMARY });
+      qc.invalidateQueries({ queryKey: ["audit"] });
     },
   });
 }
@@ -67,6 +89,7 @@ export function useIngestionBatches() {
   return useQuery({
     queryKey: QUERY_KEYS.BATCHES,
     queryFn: fetchIngestionBatches,
+    staleTime: CACHE_STALE_MS.REALTIME_FEED,
   });
 }
 
@@ -82,6 +105,7 @@ export function useUploadEmailExport() {
       qc.invalidateQueries({ queryKey: ["alerts"] });
       qc.invalidateQueries({ queryKey: ["ledger"] });
       qc.invalidateQueries({ queryKey: QUERY_KEYS.INTELLIGENCE_SUMMARY });
+      qc.invalidateQueries({ queryKey: ["audit"] });
     },
   });
 }
@@ -94,6 +118,42 @@ export function useAccountLedger(
     queryKey: [...QUERY_KEYS.LEDGER(accountId), params?.direction ?? "ALL", params?.search ?? ""],
     queryFn: () => fetchAccountLedger(accountId, params),
     enabled: Boolean(accountId),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useAllTransactions(params?: {
+  page?: number;
+  pageSize?: number;
+  direction?: string;
+  accountStatus?: string;
+  search?: string;
+  sort?: "asc" | "desc";
+}) {
+  return useQuery({
+    queryKey: QUERY_KEYS.ALL_TRANSACTIONS(
+      params?.page,
+      params?.search,
+      params?.direction,
+      params?.accountStatus,
+      params?.sort,
+    ),
+    queryFn: () => fetchAllTransactions(params),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useAuditLogs(params?: {
+  page?: number;
+  pageSize?: number;
+  action?: string;
+  search?: string;
+  sort?: "asc" | "desc";
+}) {
+  return useQuery({
+    queryKey: QUERY_KEYS.AUDIT(params?.page, params?.action, params?.search, params?.sort),
+    queryFn: () => fetchAuditLogs(params),
+    staleTime: CACHE_STALE_MS.REALTIME_FEED,
     placeholderData: keepPreviousData,
   });
 }
@@ -121,6 +181,7 @@ export function useDismissException() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["exceptions"] });
       qc.invalidateQueries({ queryKey: QUERY_KEYS.PORTFOLIO });
+      qc.invalidateQueries({ queryKey: ["audit"] });
     },
   });
 }
@@ -136,6 +197,7 @@ export function useReprocessException() {
       qc.invalidateQueries({ queryKey: QUERY_KEYS.ACCOUNTS });
       qc.invalidateQueries({ queryKey: ["alerts"] });
       qc.invalidateQueries({ queryKey: ["ledger"] });
+      qc.invalidateQueries({ queryKey: ["audit"] });
     },
   });
 }
@@ -155,6 +217,7 @@ export function useAcknowledgeAlert() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["alerts"] });
       qc.invalidateQueries({ queryKey: QUERY_KEYS.PORTFOLIO });
+      qc.invalidateQueries({ queryKey: ["audit"] });
     },
   });
 }
@@ -166,6 +229,7 @@ export function useResolveAlert() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["alerts"] });
       qc.invalidateQueries({ queryKey: QUERY_KEYS.PORTFOLIO });
+      qc.invalidateQueries({ queryKey: ["audit"] });
     },
   });
 }

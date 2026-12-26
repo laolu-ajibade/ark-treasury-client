@@ -96,9 +96,9 @@ export async function apiRequest<T>(
   const token = skipAuth ? null : getAccessToken();
 
   const buildHeaders = (authToken: string | null): HeadersInit => {
-    const isFormData = rest.body instanceof FormData;
+    const hasJsonBody = rest.body !== undefined && !(rest.body instanceof FormData);
     return {
-      ...(isFormData ? {} : { "Content-Type": "application/json" }),
+      ...(hasJsonBody ? { "Content-Type": "application/json" } : {}),
       ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
       ...(headers ?? {}),
     };

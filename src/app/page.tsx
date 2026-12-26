@@ -29,6 +29,9 @@ export default function LandingPage() {
             <a href="#intelligence" className="hover:opacity-80">
               Intelligence
             </a>
+            <Link href={ROUTES.BLOG} className="hover:opacity-80">
+              Blog
+            </Link>
           </nav>
 
           <HeroActions />
@@ -95,6 +98,9 @@ export default function LandingPage() {
             </p>
           </div>
           <div className="flex items-center gap-6 text-sm">
+            <Link href={ROUTES.BLOG} className="hover:underline">
+              Blog
+            </Link>
             <Link href={ROUTES.LOGIN} className="hover:underline">
               Login
             </Link>

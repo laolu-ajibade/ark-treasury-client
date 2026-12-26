@@ -1,13 +1,16 @@
 export const ROUTES = {
   LANDING: "/",
+  BLOG: "/blog",
   LOGIN: "/login",
   SIGNUP: "/signup",
   DASHBOARD: "/dashboard",
+  TRANSACTIONS: "/transactions",
   ACCOUNTS: "/accounts",
   INGESTION: "/ingestion",
   QUARANTINE: "/quarantine",
   ALERTS: "/alerts",
   COPILOT: "/copilot",
+  AUDIT: "/audit",
   SETTINGS: "/settings",
 } as const;
 
@@ -32,18 +35,35 @@ export const API_ENDPOINTS = {
   INGESTION_UPLOAD: "/api/v1/ingestion/upload",
   INGESTION_BATCHES: "/api/v1/ingestion/batches",
   PORTFOLIO_SUMMARY: "/api/v1/transactions/portfolio",
+  ALL_TRANSACTIONS: "/api/v1/transactions",
   ACCOUNT_LEDGER: "/api/v1/transactions/account",
   TRANSACTION_SOURCE: "/api/v1/transactions",
   EXCEPTIONS: "/api/v1/exceptions",
   ALERTS: "/api/v1/alerts",
   INTELLIGENCE_SUMMARY: "/api/v1/intelligence/summary",
   INTELLIGENCE_ASK: "/api/v1/intelligence/ask",
+  AUDIT: "/api/v1/audit",
 } as const;
 
 export const QUERY_KEYS = {
   PORTFOLIO: ["portfolio"] as const,
   ACCOUNTS: ["accounts"] as const,
   BATCHES: ["ingestion-batches"] as const,
+  ALL_TRANSACTIONS: (
+    page?: number,
+    search?: string,
+    direction?: string,
+    accountStatus?: string,
+    sort?: string,
+  ) =>
+    [
+      "all-transactions",
+      page ?? 1,
+      search ?? "",
+      direction ?? "",
+      accountStatus ?? "",
+      sort ?? "desc",
+    ] as const,
   LEDGER: (accountId: string) => ["ledger", accountId] as const,
   SOURCE_EMAIL: (txId: string) => ["source-email", txId] as const,
   EXCEPTIONS: (category?: string, status?: string) =>
@@ -51,6 +71,8 @@ export const QUERY_KEYS = {
   ALERTS: (status?: string, ruleType?: string) =>
     ["alerts", status ?? "ALL", ruleType ?? "ALL"] as const,
   INTELLIGENCE_SUMMARY: ["intelligence-summary"] as const,
+  AUDIT: (page?: number, action?: string, search?: string, sort?: string) =>
+    ["audit", page ?? 1, action ?? "ALL", search ?? "", sort ?? "desc"] as const,
 } as const;
 
 export const EXCEPTION_CATEGORIES = [
@@ -79,10 +101,16 @@ export const TOAST_CONFIG = {
 
 export const TABLE_CONFIG = {
   SEARCH_DEBOUNCE_MS: 250,
-  DEFAULT_PAGE_SIZE: 20,
+  DEFAULT_PAGE_SIZE: 50,
   MAX_REFERENCE_LENGTH: 18,
   MAX_COUNTERPARTY_LENGTH: 32,
   MAX_NARRATION_LENGTH: 42,
+} as const;
+
+export const CACHE_STALE_MS = {
+  DEFAULT: 60_000,
+  REALTIME_FEED: 30_000,
+  REFERENCE_LOOKUP: 300_000,
 } as const;
 
 export const UPLOAD_CONSTRAINTS = {
@@ -102,4 +130,12 @@ export const PUBLIC_IMAGES = {
   WORKFLOW_1: "https://pub-d89922cb03b54e33ae779d915f49c77f.r2.dev/ark-treasury/workflow-1.jpg",
   WORKFLOW_2: "https://pub-d89922cb03b54e33ae779d915f49c77f.r2.dev/ark-treasury/workflow-2.jpg",
   WORKFLOW_3: "https://pub-d89922cb03b54e33ae779d915f49c77f.r2.dev/ark-treasury/workflow-3.jpg",
+  BLOG_WHY_ARK:
+    "https://pub-d89922cb03b54e33ae779d915f49c77f.r2.dev/ark-treasury/blog-why-ark-treasury.jpg",
+  BLOG_HOW_TO_USE:
+    "https://pub-d89922cb03b54e33ae779d915f49c77f.r2.dev/ark-treasury/blog-how-to-use.jpg",
+  BLOG_EXPORT_GMAIL:
+    "https://pub-d89922cb03b54e33ae779d915f49c77f.r2.dev/ark-treasury/blog-export-gmail.jpg",
+  BLOG_EXPORT_OUTLOOK:
+    "https://pub-d89922cb03b54e33ae779d915f49c77f.r2.dev/ark-treasury/blog-export-outlook.jpg",
 } as const;

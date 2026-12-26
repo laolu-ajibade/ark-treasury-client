@@ -3,11 +3,16 @@
 import { TablePagination } from "@/components/shared/table-pagination";
 import { useToast } from "@/components/shared/toast-provider";
 import { ROUTES, TABLE_CONFIG } from "@/constants";
-import { useAccounts, useCreateAccount, useUpdateAccount } from "@/hooks/useTreasury";
+import {
+  useAccounts,
+  useCreateAccount,
+  useDeleteAccount,
+  useUpdateAccount,
+} from "@/hooks/useTreasury";
 import { accountFormSchema } from "@/lib/schemas/auth.schema";
 import type { AccountItem } from "@/types";
 import { formatCurrency } from "@/utils/currency";
-import { Plus, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, Plus, SlidersHorizontal, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
 
@@ -16,9 +21,13 @@ export default function AccountsPage() {
   const { data: accounts, isLoading } = useAccounts();
   const createMutation = useCreateAccount();
   const updateMutation = useUpdateAccount();
+  const deleteMutation = useDeleteAccount();
 
   const [showAdd, setShowAdd] = useState(false);
   const [editing, setEditing] = useState<AccountItem | null>(null);
+  const [deleting, setDeleting] = useState<AccountItem | null>(null);
+  const [deleteRecords, setDeleteRecords] = useState(true);
+  const [inspectTxId, setInspectTxId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
 
   const accountList = accounts ?? [];
@@ -90,14 +99,41 @@ export default function AccountsPage() {
     setEditing(null);
   };
 
+  const handleDelete = async () => {
+    if (!deleting) return;
+    try {
+      const res = await deleteMutation.mutateAsync({
+        id: deleting.id,
+        deleteRecords,
+      });
+      if (editing?.id === deleting.id) {
+        setEditing(null);
+      }
+      showToast(
+        "success",
+        res.mode === "cascade"
+          ? "Account and linked records permanently deleted"
+          : `Account archived as ${res.label ?? "Deleted Account"}`,
+      );
+      setDeleting(null);
+      setDeleteRecords(false);
+    } catch (err: unknown) {
+      showToast("error", err instanceof Error ? err.message : "Unable to delete account");
+    }
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
+        <div className="space-y-1.5">
+          <Link
+            href={ROUTES.TRANSACTIONS}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to transactions</span>
+          </Link>
           <h1 className="text-2xl font-semibold text-on-surface">Account registry</h1>
-          <p className="text-sm text-on-surface-variant mt-1">
-            Supplied opening balances (21 Dec 2026 00:00 WAT) and deterministic risk thresholds.
-          </p>
         </div>
         <button
           type="button"
@@ -254,7 +290,10 @@ export default function AccountsPage() {
           className="bg-surface-container-lowest border border-primary/40 rounded-[16px] p-6 space-y-4"
         >
           <h2 className="text-base font-semibold text-on-surface">
-            Update thresholds — {editing.entityName} ({editing.accountMask})
+            Update thresholds:{" "}
+            <span className="text-primary">
+              {editing.entityName} ({editing.accountMask})
+            </span>
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
@@ -329,10 +368,11 @@ export default function AccountsPage() {
             <div className="h-12 rounded-[10px] bg-surface-container-low" />
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto no-scrollbar">
             <table className="w-full text-left text-xs">
               <thead className="bg-surface-container-low text-on-surface-variant border-b border-outline-variant">
                 <tr>
+                  <th className="px-4 py-3 font-semibold w-12">#</th>
                   <th className="px-4 py-3 font-semibold">Entity &amp; Bank</th>
                   <th className="px-4 py-3 font-semibold">Mask</th>
                   <th className="px-4 py-3 font-semibold text-right">Opening</th>
@@ -343,13 +383,18 @@ export default function AccountsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant">
-                {visibleAccounts.map((acc) => (
+                {visibleAccounts.map((acc, index) => (
                   <tr key={acc.id} className="hover:bg-surface-container-low/60">
+                    <td className="px-4 py-3.5 font-mono tabular-nums text-on-surface-variant whitespace-nowrap">
+                      {(safePage - 1) * TABLE_CONFIG.DEFAULT_PAGE_SIZE + index + 1}
+                    </td>
                     <td className="px-4 py-3.5">
                       <p className="font-semibold text-on-surface">{acc.entityName}</p>
-                      <p className="text-on-surface-variant">{acc.bankName}</p>
+                      <p className="font-bold text-lime-600">{acc.bankName}</p>
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-on-surface">{acc.accountMask}</td>
+                    <td className="px-4 py-3.5 font-mono font-bold text-primary">
+                      {acc.accountMask}
+                    </td>
                     <td className="px-4 py-3.5 text-right tabular-nums font-semibold">
                       {formatCurrency(acc.openingBalance)}
                     </td>
@@ -377,6 +422,18 @@ export default function AccountsPage() {
                       >
                         Ledger
                       </Link>
+                      <button
+                        type="button"
+                        aria-label={`Delete ${acc.entityName}`}
+                        title={`Delete ${acc.entityName}`}
+                        onClick={() => {
+                          setDeleteRecords(true);
+                          setDeleting(acc);
+                        }}
+                        className="inline-flex items-center justify-center p-1.5 rounded-[8px] text-error hover:bg-error-container/40 transition-colors cursor-pointer align-middle"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -392,6 +449,71 @@ export default function AccountsPage() {
           </div>
         )}
       </div>
+
+      {deleting ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-background/40">
+          <dialog
+            open
+            aria-labelledby="delete-account-title"
+            className="relative m-0 w-full max-w-md rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-elevated space-y-4 text-on-surface"
+          >
+            <div className="space-y-1.5">
+              <h2 id="delete-account-title" className="text-base font-semibold text-on-surface">
+                Delete{" "}
+                <span className="text-error">
+                  {deleting.entityName} ({deleting.accountMask})
+                </span>
+                ?
+              </h2>
+              <p className="text-xs text-on-surface-variant leading-relaxed">
+                This removes the account from your active registry and stops matching future emails
+                to it.
+              </p>
+            </div>
+
+            <label className="flex items-start gap-2.5 p-3 rounded-lg border border-outline-variant bg-surface-container-low cursor-pointer">
+              <input
+                type="checkbox"
+                checked={deleteRecords}
+                onChange={(e) => setDeleteRecords(e.target.checked)}
+                className="mt-0.5 rounded border-outline-variant"
+              />
+              <span className="text-xs leading-relaxed text-on-surface">
+                <strong className="block">
+                  Also permanently delete posted transactions and risk alerts
+                </strong>
+                <span className="text-on-surface-variant">
+                  {deleteRecords
+                    ? "All posted transactions, risk alerts, and source email links for this account will be permanently removed so re-uploading avoids duplicates."
+                    : "Leave unchecked to keep existing transactions and risk alerts under a numbered Deleted Account label. Note: preserved inflows, outflows, and open alerts will still count toward Overview totals until those alerts are resolved."}
+                </span>
+              </span>
+            </label>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                disabled={deleteMutation.isPending}
+                onClick={() => {
+                  setDeleting(null);
+                  setDeleteRecords(false);
+                }}
+                className="h-9 px-4 rounded-md border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-xs font-semibold text-on-surface cursor-pointer disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deleteMutation.isPending}
+                onClick={handleDelete}
+                className="h-9 px-4 rounded-md bg-error hover:bg-error/90 text-on-error text-xs font-semibold cursor-pointer disabled:opacity-50"
+              >
+                {deleteMutation.isPending ? "Deleting..." : "Delete account"}
+              </button>
+            </div>
+          </dialog>
+        </div>
+      ) : null}
     </div>
   );
 }

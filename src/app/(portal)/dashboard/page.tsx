@@ -21,9 +21,6 @@ export default function DashboardOverviewPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-on-surface">Portfolio &amp; liquidity</h1>
-          <p className="text-sm text-on-surface-variant mt-1">
-            Verified NGN positions across 21–31 Dec 2026 (WAT).
-          </p>
         </div>
         <Link
           href={ROUTES.INGESTION}
@@ -76,12 +73,12 @@ export default function DashboardOverviewPage() {
             href={ROUTES.ACCOUNTS}
             className="text-sm font-semibold text-primary hover:underline"
           >
-            Manage registry
+            View all
           </Link>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {(data?.accounts ?? []).map((account) => (
+          {(data?.accounts ?? []).slice(0, 2).map((account) => (
             <div
               key={account.id}
               className="bg-surface-container-lowest border border-outline-variant rounded-[16px] p-6 space-y-5"

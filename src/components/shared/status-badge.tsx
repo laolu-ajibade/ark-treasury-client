@@ -14,9 +14,32 @@ const NEGATIVE_STATUSES = new Set([
   "OPEN",
 ]);
 
+const ACTION_BADGE_STYLES: Record<string, string> = {
+  USER_SIGNUP: "text-success",
+  USER_LOGIN: "text-primary",
+  USER_FIRST_LOGIN: "text-primary",
+  USER_PROFILE_UPDATED: "text-on-surface",
+  USER_PASSWORD_CHANGED: "text-tertiary",
+  USER_PASSWORD_RESET: "text-error",
+  USER_AVATAR_UPDATED: "text-secondary",
+  ACCOUNT_CREATED: "text-success",
+  ACCOUNT_UPDATED: "text-primary-container",
+  ACCOUNT_DELETED: "text-error",
+  INGESTION_COMPLETED: "text-secondary",
+  EXCEPTION_REPROCESSED: "text-primary",
+  EXCEPTION_DISMISSED: "text-on-surface-variant",
+  ALERT_ACKNOWLEDGED: "text-tertiary",
+  ALERT_RESOLVED: "text-success",
+};
+
 export function StatusBadge({ status }: StatusBadgeProps) {
   const upper = status.toUpperCase();
   const label = upper.replace(/_/g, " ");
+
+  const actionStyle = ACTION_BADGE_STYLES[upper];
+  if (actionStyle) {
+    return <span className={`text-xs font-bold tracking-wide ${actionStyle}`}>{label}</span>;
+  }
 
   if (POSITIVE_STATUSES.has(upper)) {
     return (

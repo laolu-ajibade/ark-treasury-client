@@ -3,15 +3,19 @@
 import { ArkLogo } from "@/components/shared/ark-logo";
 import { PortalLoadingState } from "@/components/shared/portal-loading-state";
 import { ROUTES } from "@/constants";
+import { BLOG_POSTS } from "@/constants/blog";
 import { usePortalSession } from "@/hooks/usePortalSession";
 import { logout } from "@/services/api/auth.service";
 import type { DashboardShellProps } from "@/types";
 import { getInitials } from "@/utils/text";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
   Building2,
   ChevronDown,
+  ClipboardList,
   FileWarning,
+  HelpCircle,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -26,20 +30,23 @@ import { useEffect, useRef, useState } from "react";
 
 const NAV_ITEMS = [
   { href: ROUTES.DASHBOARD, label: "Overview", icon: LayoutDashboard },
-  { href: ROUTES.ACCOUNTS, label: "Accounts & Ledger", icon: Building2 },
+  { href: ROUTES.TRANSACTIONS, label: "Transactions & Accounts", icon: Building2 },
   { href: ROUTES.INGESTION, label: "Email Ingestion", icon: UploadCloud },
   { href: ROUTES.QUARANTINE, label: "Quarantine Queue", icon: FileWarning },
   { href: ROUTES.ALERTS, label: "Risk Alerts", icon: AlertTriangle },
   { href: ROUTES.COPILOT, label: "AI Intelligence", icon: Sparkles },
+  { href: ROUTES.AUDIT, label: "Audit Log", icon: ClipboardList },
 ] as const;
 
 export function DashboardShell({ children }: DashboardShellProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { user, isReady } = usePortalSession(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [signOutModalOpen, setSignOutModalOpen] = useState(false);
+  const [helpModalOpen, setHelpModalOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement | null>(null);
 
@@ -53,6 +60,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
       if (event.key === "Escape") {
         setProfileMenuOpen(false);
         setSignOutModalOpen(false);
+        setHelpModalOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -67,6 +75,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
     setIsSigningOut(true);
     try {
       await logout();
+      queryClient.clear();
       router.replace(ROUTES.LOGIN);
     } finally {
       setIsSigningOut(false);
@@ -76,7 +85,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
   const initials = getInitials(user?.fullName ?? "Treasury Operator");
 
   const navContent = (
-    <div className="flex flex-col h-full p-4">
+    <div className="flex flex-col justify-between h-full p-4">
       <div className="space-y-8">
         <Link href={ROUTES.DASHBOARD} className="block px-2 pt-2">
           <ArkLogo variant="primary" />
@@ -88,7 +97,9 @@ export function DashboardShell({ children }: DashboardShellProps) {
             const active =
               item.href === ROUTES.DASHBOARD
                 ? pathname === ROUTES.DASHBOARD
-                : pathname.startsWith(item.href);
+                : item.href === ROUTES.TRANSACTIONS
+                  ? pathname.startsWith(ROUTES.TRANSACTIONS) || pathname.startsWith(ROUTES.ACCOUNTS)
+                  : pathname.startsWith(item.href);
 
             return (
               <Link
@@ -108,18 +119,47 @@ export function DashboardShell({ children }: DashboardShellProps) {
           })}
         </nav>
       </div>
+
+      <div className="pt-4 border-t border-outline-variant">
+        <div className="relative group">
+          <div
+            role="tooltip"
+            className="pointer-events-none hidden group-hover:block group-focus-within:block absolute left-0 bottom-full mb-2 w-60 rounded-lg border border-outline-variant bg-on-background text-inverse-on-surface p-3 text-xs leading-relaxed shadow-elevated z-50"
+          >
+            <p className="font-semibold mb-1">Ark Treasury Quick Guide</p>
+            <p className="text-inverse-on-surface/85">
+              Upload bank alert exports (.mbox, .csv, or screenshots) to reconcile NGN balances in
+              WAT, quarantine bad emails, monitor risk alerts, and query AI Copilot. Click for
+              step-by-step instructions.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMobileOpen(false);
+              setHelpModalOpen(true);
+            }}
+            aria-label="How Ark Treasury works"
+            className="w-full min-h-11 flex items-center gap-2.5 px-3 py-2 rounded-[12px] text-sm font-medium text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors cursor-pointer"
+          >
+            <HelpCircle className="w-4 h-4 text-primary shrink-0" />
+            <span>How it works</span>
+          </button>
+        </div>
+      </div>
     </div>
   );
 
   return (
     <div className="min-h-dvh flex bg-background text-on-background">
       {/* Desktop Fixed Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 bg-surface-container-low border-r border-outline-variant sticky top-0 h-dvh">
+      <aside className="hidden lg:block w-64 shrink-0 bg-surface-container-low border-r border-outline-variant lg:fixed lg:inset-y-0 lg:left-0 lg:z-30">
         {navContent}
       </aside>
 
       {/* Main Column + Top Header + Mobile Bottom Navigation */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
         <header className="sticky top-0 z-30 h-14 lg:h-16 px-4 sm:px-6 lg:px-8 bg-surface-container-low/95 lg:bg-background/95 backdrop-blur-xs flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <Link href={ROUTES.DASHBOARD} className="lg:hidden shrink-0">
@@ -257,9 +297,9 @@ export function DashboardShell({ children }: DashboardShellProps) {
             </Link>
 
             <Link
-              href={ROUTES.ACCOUNTS}
+              href={ROUTES.TRANSACTIONS}
               className={`min-h-11 flex flex-col items-center justify-center gap-1 py-1.5 text-[11px] font-medium transition-colors ${
-                pathname.startsWith(ROUTES.ACCOUNTS)
+                pathname.startsWith(ROUTES.TRANSACTIONS) || pathname.startsWith(ROUTES.ACCOUNTS)
                   ? "text-primary font-semibold"
                   : "text-on-surface-variant"
               }`}
@@ -310,6 +350,111 @@ export function DashboardShell({ children }: DashboardShellProps) {
           </div>
         </nav>
       </div>
+
+      {helpModalOpen ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-background/40">
+          <dialog
+            open
+            aria-labelledby="help-modal-title"
+            className="relative m-0 w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-elevated space-y-5 text-on-surface"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 id="help-modal-title" className="text-base font-semibold text-on-surface">
+                  How Ark Treasury works
+                </h2>
+                <p className="text-xs text-on-surface-variant mt-1">
+                  Turn Nigerian bank alert exports into a verified NGN ledger in WAT (UTC+01:00).
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close guide"
+                onClick={() => setHelpModalOpen(false)}
+                className="h-8 w-8 inline-flex items-center justify-center rounded-md text-on-surface-variant hover:bg-surface-container-low cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <ol className="space-y-3 text-xs leading-relaxed">
+              <li className="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+                <p className="font-semibold text-on-surface">
+                  1. Check registered accounts &amp; thresholds
+                </p>
+                <p className="text-on-surface-variant mt-0.5">
+                  In <strong>Accounts &amp; Ledger</strong>, verify or add bank accounts with their
+                  opening balance, liquidity floor, and large-outgoing limit.
+                </p>
+              </li>
+              <li className="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+                <p className="font-semibold text-on-surface">
+                  2. Upload an email export or screenshot
+                </p>
+                <p className="text-on-surface-variant mt-0.5">
+                  In <strong>Email Ingestion</strong>, drop a <code>.mbox</code>, <code>.csv</code>,
+                  or alert screenshot. Valid alerts post chronologically and duplicates are skipped.
+                </p>
+              </li>
+              <li className="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+                <p className="font-semibold text-on-surface">3. Triage Quarantine Queue</p>
+                <p className="text-on-surface-variant mt-0.5">
+                  Review isolated noise, failed attempts, or unmapped accounts in{" "}
+                  <strong>Quarantine Queue</strong>. Map valid unmapped emails to post them.
+                </p>
+              </li>
+              <li className="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+                <p className="font-semibold text-on-surface">
+                  4. Monitor Risk Alerts &amp; AI Intelligence
+                </p>
+                <p className="text-on-surface-variant mt-0.5">
+                  Acknowledge or resolve threshold alerts in <strong>Risk Alerts</strong>, and ask{" "}
+                  <strong>AI Intelligence</strong> questions backed by ledger citations.
+                </p>
+              </li>
+            </ol>
+
+            <div className="border-t border-outline-variant pt-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
+                  Blog &amp; Export Guides
+                </h3>
+                <Link
+                  href={ROUTES.BLOG}
+                  onClick={() => setHelpModalOpen(false)}
+                  className="text-xs font-semibold text-primary hover:underline"
+                >
+                  View all posts
+                </Link>
+              </div>
+
+              <ul className="space-y-2 text-xs">
+                {BLOG_POSTS.map((post) => (
+                  <li key={post.slug}>
+                    <Link
+                      href={`${ROUTES.BLOG}/${post.slug}`}
+                      onClick={() => setHelpModalOpen(false)}
+                      className="font-semibold text-primary hover:underline"
+                    >
+                      {post.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setHelpModalOpen(false)}
+                className="h-9 px-4 rounded-md bg-primary hover:bg-primary-container text-on-primary text-xs font-semibold cursor-pointer"
+              >
+                Got it
+              </button>
+            </div>
+          </dialog>
+        </div>
+      ) : null}
 
       {signOutModalOpen ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-background/40">

@@ -1,29 +1,28 @@
 "use client";
 
+import { CACHE_STALE_MS } from "@/constants";
 import { toUserFriendlyError } from "@/utils/error";
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
-import { useToast } from "./toast-provider";
+import { emitGlobalToast } from "./toast-provider";
 
 export function QueryProvider({ children }: { children: ReactNode }) {
-  const { showToast } = useToast();
-
   const [queryClient] = useState(
     () =>
       new QueryClient({
         queryCache: new QueryCache({
           onError: (error) => {
-            showToast("error", toUserFriendlyError(error));
+            emitGlobalToast("error", toUserFriendlyError(error));
           },
         }),
         mutationCache: new MutationCache({
           onError: (error) => {
-            showToast("error", toUserFriendlyError(error));
+            emitGlobalToast("error", toUserFriendlyError(error));
           },
         }),
         defaultOptions: {
           queries: {
-            staleTime: 30_000,
+            staleTime: CACHE_STALE_MS.DEFAULT,
             refetchOnWindowFocus: false,
             retry: 1,
           },

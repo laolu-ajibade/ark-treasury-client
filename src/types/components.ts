@@ -76,6 +76,22 @@ export interface DataTableToolbarProps {
   onReset?: () => void;
 }
 
+export interface LedgerServerPagination {
+  page: number;
+  totalPages: number;
+  totalItems: number;
+  sortOrder: SortOrder;
+  searchQuery: string;
+  directionFilter: string;
+  accountStatusFilter: string;
+  onPageChange: (page: number) => void;
+  onToggleSort: () => void;
+  onSearchChange: (q: string) => void;
+  onDirectionChange: (val: string) => void;
+  onAccountStatusChange: (val: string) => void;
+  onReset: () => void;
+}
+
 export interface LedgerTableProps {
   transactions: import("./domain").LedgerTransaction[];
   isLoading?: boolean;
@@ -83,6 +99,7 @@ export interface LedgerTableProps {
   viewAllHref?: string;
   onInspectSource: (transactionId: string) => void;
   onRefresh?: () => Promise<void> | void;
+  serverPagination?: LedgerServerPagination;
 }
 
 export interface ExceptionsTableProps {
@@ -117,4 +134,14 @@ export interface TablePaginationProps {
   totalItems: number;
   itemLabel?: string;
   onPageChange: (page: number) => void;
+}
+
+export interface BlogPost {
+  slug: string;
+  category: string;
+  readTime: string;
+  title: string;
+  summary: string;
+  imageUrl?: string;
+  paragraphs: readonly string[];
 }

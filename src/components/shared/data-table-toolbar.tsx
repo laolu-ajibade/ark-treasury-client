@@ -4,7 +4,7 @@ import { TABLE_CONFIG } from "@/constants";
 import type { DataTableToolbarProps } from "@/types";
 import { ArrowRight, ArrowUpDown, ChevronDown, Download, RotateCcw, Search } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export function DataTableToolbar({
   sortOrder,
@@ -20,18 +20,21 @@ export function DataTableToolbar({
 }: DataTableToolbarProps) {
   const [localSearch, setLocalSearch] = useState(searchQuery ?? "");
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const onSearchChangeRef = useRef(onSearchChange);
+  onSearchChangeRef.current = onSearchChange;
 
   useEffect(() => {
     setLocalSearch(searchQuery ?? "");
   }, [searchQuery]);
 
   useEffect(() => {
-    if (!onSearchChange) return;
+    if (!onSearchChangeRef.current) return;
+    if (localSearch === (searchQuery ?? "")) return;
     const timer = window.setTimeout(() => {
-      onSearchChange(localSearch);
+      onSearchChangeRef.current?.(localSearch);
     }, TABLE_CONFIG.SEARCH_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
-  }, [localSearch, onSearchChange]);
+  }, [localSearch, searchQuery]);
 
   const handleResetAndRefresh = async () => {
     setLocalSearch("");

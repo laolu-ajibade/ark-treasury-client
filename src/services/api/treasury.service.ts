@@ -1,10 +1,12 @@
 import { API_ENDPOINTS } from "@/constants";
 import type {
   AccountItem,
+  AuditLogItem,
   CreateAccountPayload,
   ExceptionItem,
   IngestionBatch,
   LedgerTransaction,
+  PaginatedResponse,
   PortfolioSummary,
   RiskAlertItem,
   SourceEmailDetail,
@@ -37,6 +39,18 @@ export async function updateAccount(
   });
 }
 
+export async function deleteAccount(
+  id: string,
+  deleteRecords: boolean,
+): Promise<{ deleted: true; mode: "cascade" | "archived"; label?: string }> {
+  return apiRequest<{ deleted: true; mode: "cascade" | "archived"; label?: string }>(
+    `${API_ENDPOINTS.ACCOUNTS}/${id}?deleteRecords=${String(deleteRecords)}`,
+    {
+      method: "DELETE",
+    },
+  );
+}
+
 export async function fetchIngestionBatches(): Promise<IngestionBatch[]> {
   return apiRequest<IngestionBatch[]>(API_ENDPOINTS.INGESTION_BATCHES);
 }
@@ -61,6 +75,44 @@ export async function fetchAccountLedger(
   return apiRequest<LedgerTransaction[]>(
     `${API_ENDPOINTS.ACCOUNT_LEDGER}/${accountId}${qs ? `?${qs}` : ""}`,
   );
+}
+
+export async function fetchAllTransactions(params?: {
+  page?: number;
+  pageSize?: number;
+  direction?: string;
+  accountStatus?: string;
+  search?: string;
+  sort?: "asc" | "desc";
+}): Promise<PaginatedResponse<LedgerTransaction>> {
+  const sp = new URLSearchParams();
+  if (params?.page) sp.set("page", String(params.page));
+  if (params?.pageSize) sp.set("pageSize", String(params.pageSize));
+  if (params?.direction) sp.set("direction", params.direction);
+  if (params?.accountStatus) sp.set("accountStatus", params.accountStatus);
+  if (params?.search) sp.set("search", params.search);
+  if (params?.sort) sp.set("sort", params.sort);
+  const qs = sp.toString();
+  return apiRequest<PaginatedResponse<LedgerTransaction>>(
+    `${API_ENDPOINTS.ALL_TRANSACTIONS}${qs ? `?${qs}` : ""}`,
+  );
+}
+
+export async function fetchAuditLogs(params?: {
+  page?: number;
+  pageSize?: number;
+  action?: string;
+  search?: string;
+  sort?: "asc" | "desc";
+}): Promise<PaginatedResponse<AuditLogItem>> {
+  const sp = new URLSearchParams();
+  if (params?.page) sp.set("page", String(params.page));
+  if (params?.pageSize) sp.set("pageSize", String(params.pageSize));
+  if (params?.action) sp.set("action", params.action);
+  if (params?.search) sp.set("search", params.search);
+  if (params?.sort) sp.set("sort", params.sort);
+  const qs = sp.toString();
+  return apiRequest<PaginatedResponse<AuditLogItem>>(`${API_ENDPOINTS.AUDIT}${qs ? `?${qs}` : ""}`);
 }
 
 export async function fetchSourceEmail(transactionId: string): Promise<SourceEmailDetail> {

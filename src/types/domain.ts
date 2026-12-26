@@ -84,6 +84,7 @@ export interface LedgerTransaction {
   accountName: string;
   bankName: string;
   accountMask: string;
+  accountIsDeleted: boolean;
   rawEmailId: string;
   batchId: string;
   reference: string;
@@ -143,6 +144,7 @@ export interface RiskAlertItem {
   accountId: string;
   accountName: string;
   accountMask: string;
+  accountIsDeleted: boolean;
   transactionId: string | null;
   transactionReference: string | null;
   ruleType: string;
@@ -156,6 +158,26 @@ export interface RiskAlertItem {
   acknowledgedAt: string | null;
   resolvedAt: string | null;
   operatorNote: string | null;
+}
+
+export interface AuditLogItem {
+  id: string;
+  actorId: string | null;
+  actorEmail: string | null;
+  action: string;
+  entityType: string;
+  entityId: string;
+  metadataJson: Record<string, unknown> | null;
+  createdAt: string;
+  createdAtWat: string;
+}
+
+export interface PaginatedResponse<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
 }
 
 export interface CounterpartyInsight {

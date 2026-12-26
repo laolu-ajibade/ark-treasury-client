@@ -33,10 +33,6 @@ export default function AccountLedgerPage() {
           <h1 className="text-2xl font-semibold text-on-surface">
             {account ? `${account.entityName} (${account.accountMask})` : "Account ledger"}
           </h1>
-          <p className="text-xs text-on-surface-variant">
-            Chronological order (WAT) with deterministic reference tie-breaking. Click any row to
-            inspect its raw source email.
-          </p>
         </div>
 
         {account ? (
