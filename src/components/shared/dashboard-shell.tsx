@@ -158,15 +158,15 @@ export function DashboardShell({ children }: DashboardShellProps) {
   );
 
   return (
-    <div className="min-h-dvh flex bg-background text-on-background">
+    <div className="min-h-dvh print:min-h-0 flex bg-background text-on-background">
       {/* Desktop Fixed Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 bg-surface-container-low border-r border-outline-variant lg:fixed lg:inset-y-0 lg:left-0 lg:z-30">
+      <aside className="hidden lg:block w-64 shrink-0 bg-surface-container-low border-r border-outline-variant lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 print:hidden">
         {navContent}
       </aside>
 
       {/* Main Column + Top Header + Mobile Bottom Navigation */}
-      <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
-        <header className="sticky top-0 z-30 h-14 lg:h-16 px-4 sm:px-6 lg:px-8 bg-surface-container-low/95 lg:bg-background/95 backdrop-blur-xs flex items-center justify-between gap-4">
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-64 print:pl-0">
+        <header className="sticky top-0 z-30 h-14 lg:h-16 px-4 sm:px-6 lg:px-8 bg-surface-container-low/95 lg:bg-background/95 backdrop-blur-xs flex items-center justify-between gap-4 print:hidden">
           <div className="flex items-center gap-3 min-w-0">
             <Link href={ROUTES.DASHBOARD} className="lg:hidden shrink-0">
               <ArkLogo variant="primary" />
@@ -278,7 +278,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
           </div>
         ) : null}
 
-        <main className="flex-1 p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 print:p-0 print:pb-0 max-w-7xl w-full mx-auto">
           {!isReady ? (
             <PortalLoadingState variant="centered" label="Verifying treasury session..." />
           ) : (
@@ -288,7 +288,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
 
         <nav
           aria-label="Mobile navigation"
-          className="lg:hidden fixed inset-x-0 bottom-0 z-30 bg-surface-container-lowest border-t border-outline-variant px-2 pb-[env(safe-area-inset-bottom)]"
+          className="lg:hidden print:hidden fixed inset-x-0 bottom-0 z-30 bg-surface-container-lowest border-t border-outline-variant px-2 pb-[env(safe-area-inset-bottom)]"
         >
           <div className="grid grid-cols-5 items-end h-16 max-w-md mx-auto">
             <Link

@@ -100,6 +100,7 @@ export function LedgerTable({
       "Amount (NGN)",
       "Counterparty",
       "Narration",
+      "Business Category",
       "Est. Running Balance",
       "Bank Reported Balance",
     ];
@@ -110,6 +111,7 @@ export function LedgerTable({
       tx.amount.toFixed(2),
       `"${tx.counterparty.replace(/"/g, '""')}"`,
       `"${tx.narration.replace(/"/g, '""')}"`,
+      `"${tx.businessCategory.replace(/"/g, '""')}"`,
       tx.estimatedRunningBalance.toFixed(2),
       tx.bankReportedBalance !== null ? tx.bankReportedBalance.toFixed(2) : "",
     ]);
@@ -283,6 +285,9 @@ export function LedgerTable({
                     </p>
                     <p className="text-on-surface-variant">
                       {truncateWithEllipsis(tx.narration, TABLE_CONFIG.MAX_NARRATION_LENGTH)}
+                    </p>
+                    <p className="text-[11px] font-medium text-primary mt-0.5">
+                      {tx.businessCategory}
                     </p>
                   </td>
                   <td className="px-4 py-3">

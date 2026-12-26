@@ -4,7 +4,11 @@ import { MetricCard } from "@/components/shared/metric-card";
 import { NoahMascot } from "@/components/shared/noah-mascot";
 import { PortalLoadingState } from "@/components/shared/portal-loading-state";
 import { SourceEmailDrawer } from "@/components/shared/source-email-drawer";
-import { useAskIntelligence, useIntelligenceSummary } from "@/hooks/useTreasury";
+import {
+  useAskIntelligence,
+  useIntelligenceSummary,
+  usePortfolioSummary,
+} from "@/hooks/useTreasury";
 import type { IntelligenceAnswer } from "@/types";
 import { formatCurrency } from "@/utils/currency";
 import {
@@ -19,6 +23,7 @@ import {
   Loader2,
   Maximize2,
   Minimize2,
+  Printer,
   RotateCcw,
   Send,
   Wallet,
@@ -114,10 +119,12 @@ function CopilotContent() {
   const searchParams = useSearchParams();
   const expandedParam = searchParams.get("expanded") === "1";
   const { data: summary, isLoading } = useIntelligenceSummary();
+  const { data: portfolio } = usePortfolioSummary();
   const askMutation = useAskIntelligence();
   const [question, setQuestion] = useState("");
   const [promptSetIndex, setPromptSetIndex] = useState(0);
   const [showCounterparties, setShowCounterparties] = useState(false);
+  const [showSignals, setShowSignals] = useState(false);
   const [isExpanded, setIsExpanded] = useState(expandedParam);
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -170,7 +177,18 @@ function CopilotContent() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 print:space-y-4">
+      {summary ? (
+        <div className="hidden print:block border-b border-outline-variant pb-4">
+          <h1 className="text-xl font-bold text-on-surface">
+            Ark Treasury — Financial Intelligence Report
+          </h1>
+          <p className="text-xs font-mono text-on-surface-variant mt-1">
+            Generated {summary.generatedAtWat}
+          </p>
+        </div>
+      ) : null}
+
       {!isExpanded && isLoading ? (
         <PortalLoadingState variant="centered" label="Preparing financial intelligence..." />
       ) : !isExpanded && summary ? (
@@ -195,8 +213,18 @@ function CopilotContent() {
           </div>
 
           <div className="bg-surface-container-lowest border border-outline-variant rounded-[16px] overflow-hidden">
-            <div className="p-5 text-sm text-on-surface leading-relaxed">
-              {summary.narrativeSummary}
+            <div className="p-5 flex items-start justify-between gap-4">
+              <p className="text-sm text-on-surface leading-relaxed">{summary.narrativeSummary}</p>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                title="Export PDF report"
+                aria-label="Export PDF report"
+                className="print:hidden h-8 px-2.5 inline-flex items-center gap-1.5 rounded-md border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-xs font-semibold text-on-surface transition-colors cursor-pointer shrink-0"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Export PDF</span>
+              </button>
             </div>
 
             <div className="border-t border-outline-variant">
@@ -222,59 +250,207 @@ function CopilotContent() {
                 />
               </button>
 
-              {showCounterparties ? (
-                <div className="border-t border-outline-variant p-5 grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div
+                className={`border-t border-outline-variant p-5 grid-cols-1 lg:grid-cols-2 gap-6 ${
+                  showCounterparties ? "grid" : "hidden print:grid"
+                }`}
+              >
+                <div className="space-y-2.5">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
+                    Top inflow counterparties
+                  </h3>
+                  <div className="divide-y divide-outline-variant text-xs">
+                    {summary.topInflowCounterparties.map((cp) => (
+                      <div
+                        key={cp.counterparty}
+                        className="py-2.5 flex items-center justify-between"
+                      >
+                        <span className="font-medium text-on-surface">
+                          {cp.counterparty} ({cp.transactionCount})
+                        </span>
+                        <span className="font-bold tabular-nums text-success">
+                          + {formatCurrency(cp.totalAmount)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2.5">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
+                    Top outflow counterparties
+                  </h3>
+                  <div className="divide-y divide-outline-variant text-xs">
+                    {summary.topOutflowCounterparties.map((cp) => (
+                      <div
+                        key={cp.counterparty}
+                        className="py-2.5 flex items-center justify-between"
+                      >
+                        <span className="font-medium text-on-surface">
+                          {cp.counterparty} ({cp.transactionCount})
+                        </span>
+                        <span className="font-bold tabular-nums text-error">
+                          - {formatCurrency(cp.totalAmount)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {portfolio ? (
+              <div className="border-t border-outline-variant">
+                <button
+                  type="button"
+                  aria-expanded={showSignals}
+                  onClick={() => setShowSignals((prev) => !prev)}
+                  className="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left bg-surface-container-low/50 hover:bg-surface-container-low transition-colors cursor-pointer"
+                >
+                  <div>
+                    <h2 className="text-sm font-semibold text-on-surface">
+                      Cash flow forecast, adaptive anomalies &amp; loan monitoring
+                    </h2>
+                    <p className="text-xs text-on-surface-variant mt-0.5">
+                      {portfolio.adaptiveAnomalies.length} statistical anomalies ·{" "}
+                      {portfolio.loanRepayments.repaymentCount} loan entries
+                    </p>
+                  </div>
+                  <ChevronDown
+                    className={`w-4 h-4 text-on-surface-variant transition-transform duration-150 shrink-0 ${
+                      showSignals ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                <div
+                  className={`border-t border-outline-variant p-5 grid-cols-1 lg:grid-cols-3 gap-6 ${
+                    showSignals ? "grid" : "hidden print:grid"
+                  }`}
+                >
                   <div className="space-y-2.5">
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
-                      Top inflow counterparties
+                      Rolling Cash Flow Forecast
                     </h3>
-                    <div className="divide-y divide-outline-variant text-xs">
-                      {summary.topInflowCounterparties.map((cp) => (
-                        <div
-                          key={cp.counterparty}
-                          className="py-2.5 flex items-center justify-between"
+                    <div className="rounded-lg border border-outline-variant bg-surface-container-low/40 p-3.5 space-y-2 text-xs">
+                      <div className="flex justify-between gap-2">
+                        <span className="text-on-surface-variant">Avg daily net</span>
+                        <span className="font-bold tabular-nums text-on-surface">
+                          {formatCurrency(portfolio.cashFlowForecast.avgDailyNet)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <span className="text-on-surface-variant">Projected 7-day net</span>
+                        <span
+                          className={`font-bold tabular-nums ${
+                            portfolio.cashFlowForecast.projected7DayNet >= 0
+                              ? "text-success"
+                              : "text-error"
+                          }`}
                         >
-                          <span className="font-medium text-on-surface">
-                            {cp.counterparty} ({cp.transactionCount})
-                          </span>
-                          <span className="font-bold tabular-nums text-success">
-                            + {formatCurrency(cp.totalAmount)}
-                          </span>
-                        </div>
-                      ))}
+                          {formatCurrency(portfolio.cashFlowForecast.projected7DayNet)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <span className="text-on-surface-variant">Projected 30-day net</span>
+                        <span
+                          className={`font-bold tabular-nums ${
+                            portfolio.cashFlowForecast.projected30DayNet >= 0
+                              ? "text-success"
+                              : "text-error"
+                          }`}
+                        >
+                          {formatCurrency(portfolio.cashFlowForecast.projected30DayNet)}
+                        </span>
+                      </div>
+                      <div className="pt-2 border-t border-outline-variant flex justify-between gap-2">
+                        <span className="text-on-surface-variant">30-day est. balance</span>
+                        <span className="font-bold tabular-nums text-on-surface">
+                          {formatCurrency(portfolio.cashFlowForecast.projected30DayBalance)}
+                        </span>
+                      </div>
                     </div>
                   </div>
 
                   <div className="space-y-2.5">
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
-                      Top outflow counterparties
+                      Adaptive Debit Anomalies (&gt;2σ)
                     </h3>
-                    <div className="divide-y divide-outline-variant text-xs">
-                      {summary.topOutflowCounterparties.map((cp) => (
-                        <div
-                          key={cp.counterparty}
-                          className="py-2.5 flex items-center justify-between"
-                        >
-                          <span className="font-medium text-on-surface">
-                            {cp.counterparty} ({cp.transactionCount})
-                          </span>
-                          <span className="font-bold tabular-nums text-error">
-                            - {formatCurrency(cp.totalAmount)}
+                    {portfolio.adaptiveAnomalies.length === 0 ? (
+                      <p className="text-xs text-on-surface-variant">
+                        No statistical debit spikes detected above 2σ baseline.
+                      </p>
+                    ) : (
+                      <div className="divide-y divide-outline-variant text-xs">
+                        {portfolio.adaptiveAnomalies.slice(0, 5).map((anomaly) => (
+                          <div
+                            key={anomaly.transactionId}
+                            className="py-2 flex items-center justify-between gap-2"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => setInspectTxId(anomaly.transactionId)}
+                              className="font-mono font-semibold text-primary hover:underline cursor-pointer text-left"
+                            >
+                              {anomaly.reference} ({anomaly.ratio}x avg)
+                            </button>
+                            <span className="font-bold tabular-nums text-error">
+                              {formatCurrency(anomaly.amount)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-2.5">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
+                      Loan Repayment Monitoring
+                    </h3>
+                    {portfolio.loanRepayments.repaymentCount === 0 ? (
+                      <p className="text-xs text-on-surface-variant">
+                        No loan or facility repayment entries detected in verified transactions.
+                      </p>
+                    ) : (
+                      <div className="space-y-2 text-xs">
+                        <div className="flex justify-between gap-2">
+                          <span className="text-on-surface-variant">Total repaid</span>
+                          <span className="font-bold tabular-nums text-on-surface">
+                            {formatCurrency(portfolio.loanRepayments.totalRepaid)}
                           </span>
                         </div>
-                      ))}
-                    </div>
+                        <div className="divide-y divide-outline-variant">
+                          {portfolio.loanRepayments.items.slice(0, 4).map((loan) => (
+                            <div
+                              key={loan.transactionId}
+                              className="py-2 flex items-center justify-between gap-2"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => setInspectTxId(loan.transactionId)}
+                                className="font-mono font-semibold text-primary hover:underline cursor-pointer text-left truncate"
+                              >
+                                {loan.reference} · {loan.counterparty}
+                              </button>
+                              <span className="font-bold tabular-nums text-on-surface shrink-0">
+                                {formatCurrency(loan.amount)}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
-              ) : null}
-            </div>
+              </div>
+            ) : null}
           </div>
         </>
       ) : null}
 
       {/* Noah Chat Workspace */}
       <section
-        className={`bg-surface-container-lowest border border-outline-variant rounded-[16px] p-5 sm:p-8 flex flex-col gap-6 ${
+        className={`bg-surface-container-lowest border border-outline-variant rounded-[16px] p-5 sm:p-8 flex flex-col gap-6 print:hidden ${
           isExpanded ? "min-h-[calc(100vh-9rem)]" : ""
         }`}
       >

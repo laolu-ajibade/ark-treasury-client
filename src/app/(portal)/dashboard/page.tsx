@@ -5,12 +5,15 @@ import { PortalLoadingState } from "@/components/shared/portal-loading-state";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { EXCEPTION_CATEGORY_LABELS, ROUTES } from "@/constants";
 import { usePortfolioSummary } from "@/hooks/useTreasury";
+import type { SortOrder } from "@/types";
 import { formatCurrency } from "@/utils/currency";
-import { ArrowRight, UploadCloud } from "lucide-react";
+import { ArrowRight, ArrowUpDown, UploadCloud } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 
 export default function DashboardOverviewPage() {
   const { data, isLoading } = usePortfolioSummary();
+  const [trendSort, setTrendSort] = useState<SortOrder>("desc");
 
   if (isLoading) {
     return <PortalLoadingState variant="dashboard" label="Loading portfolio liquidity..." />;
@@ -161,12 +164,73 @@ export default function DashboardOverviewPage() {
         </div>
       </section>
 
+      {/* Quarantine breakdown */}
+      <section className="bg-surface-container-lowest border border-outline-variant rounded-[16px] p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-semibold text-on-surface">
+              Data-quality quarantine summary
+            </h2>
+            <p className="text-xs text-on-surface-variant mt-0.5">
+              Exceptions isolated from posted balances pending operator review.
+            </p>
+          </div>
+          <Link
+            href={ROUTES.QUARANTINE}
+            className="text-sm font-semibold text-primary hover:underline"
+          >
+            Open queue
+          </Link>
+        </div>
+
+        {(data?.exceptionBreakdown ?? []).length === 0 ? (
+          <p className="text-sm text-on-surface-variant">
+            No open quarantine exceptions. Upload an export to begin ingestion.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {(data?.exceptionBreakdown ?? []).map((item) => (
+              <div
+                key={item.category}
+                className="bg-surface-container-low border border-outline-variant rounded-[12px] p-3.5"
+              >
+                <p className="text-xs text-on-surface-variant">
+                  {EXCEPTION_CATEGORY_LABELS[item.category] ?? item.category}
+                </p>
+                <p className="text-lg font-bold tabular-nums text-on-surface mt-1">{item.count}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
       {/* Historical cash flow trends */}
       <section className="bg-surface-container-lowest border border-outline-variant rounded-[16px] p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base font-semibold text-on-surface">
-            Historical cash flow trends (WAT)
-          </h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-base font-semibold text-on-surface">
+              Historical cash flow trends (WAT · Last 14 days)
+            </h2>
+            <button
+              type="button"
+              onClick={() => setTrendSort((prev) => (prev === "desc" ? "asc" : "desc"))}
+              title={
+                trendSort === "desc"
+                  ? "Showing newest first (click for oldest first)"
+                  : "Showing oldest first (click for newest first)"
+              }
+              aria-label={
+                trendSort === "desc" ? "Sort trends oldest first" : "Sort trends newest first"
+              }
+              className={`h-8 w-8 inline-flex items-center justify-center rounded-md transition-colors cursor-pointer ${
+                trendSort === "asc"
+                  ? "text-primary"
+                  : "text-on-surface-variant hover:text-on-surface"
+              }`}
+            >
+              <ArrowUpDown className="w-4 h-4" />
+            </button>
+          </div>
           <div className="flex items-center gap-4 text-xs text-on-surface-variant">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-xs bg-success" aria-hidden="true" />
@@ -185,7 +249,8 @@ export default function DashboardOverviewPage() {
           </p>
         ) : (
           (() => {
-            const trends = data?.dailyTrends ?? [];
+            const rawTrends = data?.dailyTrends ?? [];
+            const trends = trendSort === "desc" ? [...rawTrends].reverse() : rawTrends;
             const maxVolume = Math.max(1, ...trends.map((d) => Math.max(d.inflows, d.outflows)));
             return (
               <div className="divide-y divide-outline-variant">
@@ -229,46 +294,6 @@ export default function DashboardOverviewPage() {
               </div>
             );
           })()
-        )}
-      </section>
-
-      {/* Quarantine breakdown */}
-      <section className="bg-surface-container-lowest border border-outline-variant rounded-[16px] p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-base font-semibold text-on-surface">
-              Data-quality quarantine summary
-            </h2>
-            <p className="text-xs text-on-surface-variant mt-0.5">
-              Exceptions isolated from posted balances pending operator review.
-            </p>
-          </div>
-          <Link
-            href={ROUTES.QUARANTINE}
-            className="text-sm font-semibold text-primary hover:underline"
-          >
-            Open queue
-          </Link>
-        </div>
-
-        {(data?.exceptionBreakdown ?? []).length === 0 ? (
-          <p className="text-sm text-on-surface-variant">
-            No open quarantine exceptions. Upload an export to begin ingestion.
-          </p>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            {(data?.exceptionBreakdown ?? []).map((item) => (
-              <div
-                key={item.category}
-                className="bg-surface-container-low border border-outline-variant rounded-[12px] p-3.5"
-              >
-                <p className="text-xs text-on-surface-variant">
-                  {EXCEPTION_CATEGORY_LABELS[item.category] ?? item.category}
-                </p>
-                <p className="text-lg font-bold tabular-nums text-on-surface mt-1">{item.count}</p>
-              </div>
-            ))}
-          </div>
         )}
       </section>
     </div>

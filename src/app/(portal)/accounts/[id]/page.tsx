@@ -45,7 +45,11 @@ export default function AccountLedgerPage() {
         {account ? (
           <div className="bg-surface-container-lowest border border-outline-variant rounded-[12px] px-4 py-3 text-right">
             <p className="text-xs text-on-surface-variant">Estimated closing balance</p>
-            <p className="text-lg font-bold tabular-nums text-lime-600">
+            <p
+              className={`text-lg font-bold tabular-nums ${
+                account.estimatedBalance < 0 ? "text-error" : "text-lime-600"
+              }`}
+            >
               {formatCurrency(account.estimatedBalance)}
             </p>
           </div>

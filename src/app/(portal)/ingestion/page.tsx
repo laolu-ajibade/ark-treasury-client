@@ -185,8 +185,8 @@ export default function IngestionPage() {
                       : "Drag & drop your bank alert export"}
                   </p>
                   <p className="text-xs text-on-surface-variant leading-relaxed">
-                    Plain-text or HTML email exports and alert screenshots normalized to WAT
-                    (UTC+01:00).
+                    Plain-text/HTML email exports, structured bank statement CSVs, and alert
+                    screenshots normalized to WAT (UTC+01:00).
                   </p>
                 </div>
 
