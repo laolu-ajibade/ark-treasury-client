@@ -202,7 +202,15 @@ function CopilotContent() {
             <MetricCard
               label="Net cash flow (verified)"
               value={formatCurrency(summary.netCashFlow)}
-              subtext={`+ ${formatCurrency(summary.totalInflows)} / - ${formatCurrency(summary.totalOutflows)}`}
+              subtext={
+                <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                  <span className="whitespace-nowrap">+{formatCurrency(summary.totalInflows)}</span>
+                  <span aria-hidden="true">/</span>
+                  <span className="whitespace-nowrap">
+                    -{formatCurrency(summary.totalOutflows)}
+                  </span>
+                </span>
+              }
               tone={summary.netCashFlow >= 0 ? "success" : "error"}
             />
             <MetricCard

@@ -34,7 +34,7 @@ export default function DashboardOverviewPage() {
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-4">
         <MetricCard
           label="Estimated portfolio balance"
           value={formatCurrency(data?.totalEstimatedBalance ?? 0)}
@@ -57,7 +57,13 @@ export default function DashboardOverviewPage() {
         <MetricCard
           label="Total inflows / outflows"
           value={formatCurrency(data?.netCashFlow ?? 0)}
-          subtext={`+${formatCurrency(data?.totalInflows ?? 0)} / -${formatCurrency(data?.totalOutflows ?? 0)}`}
+          subtext={
+            <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+              <span className="whitespace-nowrap">+{formatCurrency(data?.totalInflows ?? 0)}</span>
+              <span aria-hidden="true">/</span>
+              <span className="whitespace-nowrap">-{formatCurrency(data?.totalOutflows ?? 0)}</span>
+            </span>
+          }
           tone={(data?.netCashFlow ?? 0) >= 0 ? "success" : "error"}
         />
         <MetricCard

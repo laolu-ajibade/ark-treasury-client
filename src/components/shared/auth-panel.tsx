@@ -27,8 +27,8 @@ export function AuthPanel({ headline }: AuthPanelProps) {
   const activeText = index === 0 && headline ? headline : ROTATING_STATEMENTS[index];
 
   return (
-    <div className="hidden lg:block lg:col-span-5 p-4">
-      <div className="relative h-full min-h-[600px] rounded-[24px] overflow-hidden bg-on-background">
+    <div className="hidden lg:block lg:col-span-5 p-3 xl:p-4">
+      <div className="relative h-full min-h-[520px] xl:min-h-[600px] rounded-[24px] overflow-hidden bg-on-background">
         <Image
           src={PUBLIC_IMAGES.AUTH_PANEL}
           alt="Ark Treasury operator"
@@ -38,26 +38,21 @@ export function AuthPanel({ headline }: AuthPanelProps) {
           className="object-cover"
         />
 
-        {/* Top-left curved white cutout + crisp break stroke + larger Ark Treasury mark */}
+        {/* Top-left curved cutout matched to page background */}
         <svg
           aria-hidden="true"
           viewBox="0 0 148 108"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="pointer-events-none absolute top-0 left-0 z-10 w-[148px] h-[108px] text-surface-container-lowest"
+          className="pointer-events-none absolute -top-px -left-px z-10 w-28 h-20 xl:w-36 xl:h-[104px] text-background"
         >
-          <path d="M0 0H148C118 0 102 16 86 48C70 80 48 96 0 96V0Z" fill="currentColor" />
-          <path
-            d="M148 0.75C118 0.75 102 16.5 86 48C70 79.5 48 95.25 0 95.25"
-            stroke="var(--color-outline-variant)"
-            strokeWidth="1.5"
-          />
+          <path d="M0 0H148C108 0 100 18 86 48C72 78 52 96 0 96V0Z" fill="currentColor" />
         </svg>
 
         <Link
           href={ROUTES.LANDING}
           aria-label="Back to Ark Treasury home"
-          className="absolute top-3 left-3 z-20 w-14 h-14 rounded-[14px] bg-primary hover:bg-primary-container text-on-primary inline-flex items-center justify-center transition-colors duration-150 ease-out"
+          className="absolute top-2.5 left-2.5 xl:top-3 xl:left-3 z-20 w-11 h-11 xl:w-14 xl:h-14 rounded-[12px] xl:rounded-[14px] bg-primary hover:bg-primary-container text-on-primary inline-flex items-center justify-center transition-colors duration-150 ease-out"
         >
           <svg
             width="30"

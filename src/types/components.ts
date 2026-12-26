@@ -18,7 +18,7 @@ export interface StatusBadgeProps {
 export interface MetricCardProps {
   label: string;
   value: string;
-  subtext?: string;
+  subtext?: ReactNode;
   tone?: "default" | "success" | "error";
 }
 
