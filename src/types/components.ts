@@ -34,6 +34,7 @@ export interface DashboardShellProps {
 export interface ArkLogoProps {
   variant?: "primary" | "inverse";
   showSubtitle?: boolean;
+  compact?: boolean;
 }
 
 export interface AuthPanelProps {

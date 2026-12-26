@@ -20,6 +20,8 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings,
   UploadCloud,
   X,
@@ -48,11 +50,34 @@ export function DashboardShell({ children }: DashboardShellProps) {
   const queryClient = useQueryClient();
   const { user, isReady } = usePortalSession(true);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [signOutModalOpen, setSignOutModalOpen] = useState(false);
   const [helpModalOpen, setHelpModalOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem("ark_treasury_sidebar_collapsed") === "1") {
+        setSidebarCollapsed(true);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  const toggleSidebar = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem("ark_treasury_sidebar_collapsed", next ? "1" : "0");
+      } catch {
+        // Ignore storage access errors
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -88,12 +113,37 @@ export function DashboardShell({ children }: DashboardShellProps) {
 
   const initials = getInitials(user?.fullName ?? "Treasury Operator");
 
-  const navContent = (
-    <div className="flex flex-col justify-between h-full p-4">
-      <div className="space-y-8">
-        <Link href={ROUTES.DASHBOARD} className="block px-2 pt-2">
-          <ArkLogo variant="primary" />
-        </Link>
+  const renderNavContent = (collapsed: boolean) => (
+    <div className={`flex flex-col justify-between h-full ${collapsed ? "p-3" : "p-4"}`}>
+      <div className="space-y-6">
+        <div
+          className={`flex items-center pt-1 ${
+            collapsed ? "flex-col gap-3" : "justify-between gap-2 px-1"
+          }`}
+        >
+          <Link
+            href={ROUTES.DASHBOARD}
+            title="Ark Treasury"
+            className="block shrink-0 focus-visible:outline-2 focus-visible:outline-primary rounded-[10px]"
+          >
+            <ArkLogo variant="primary" compact={collapsed} />
+          </Link>
+
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            aria-label={collapsed ? "Expand sidebar" : "Minimize sidebar"}
+            aria-expanded={!collapsed}
+            title={collapsed ? "Expand sidebar" : "Minimize sidebar"}
+            className="hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="w-4 h-4" />
+            ) : (
+              <PanelLeftClose className="w-4 h-4" />
+            )}
+          </button>
+        </div>
 
         <nav aria-label="Treasury navigation" className="space-y-1.5">
           {NAV_ITEMS.map((item) => {
@@ -110,7 +160,11 @@ export function DashboardShell({ children }: DashboardShellProps) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`min-h-11 flex items-center gap-3 px-3 py-2.5 rounded-[12px] text-sm font-bold transition-colors duration-150 ease-out ${
+                title={collapsed ? item.label : undefined}
+                aria-label={item.label}
+                className={`min-h-11 flex items-center rounded-[12px] text-sm font-bold transition-colors duration-150 ease-out ${
+                  collapsed ? "justify-center px-0" : "gap-3 px-3 py-2.5"
+                } ${
                   active
                     ? "bg-primary text-on-primary"
                     : "text-on-surface hover:bg-surface-container-high hover:text-primary"
@@ -119,7 +173,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
                 <Icon
                   className={`w-4 h-4 shrink-0 ${active ? "text-on-primary" : "text-primary"}`}
                 />
-                <span>{item.label}</span>
+                {!collapsed ? <span>{item.label}</span> : null}
               </Link>
             );
           })}
@@ -147,10 +201,13 @@ export function DashboardShell({ children }: DashboardShellProps) {
               setHelpModalOpen(true);
             }}
             aria-label="How Ark Treasury works"
-            className="w-full min-h-11 flex items-center gap-2.5 px-3 py-2 rounded-[12px] text-sm font-bold text-on-surface hover:bg-surface-container-high hover:text-primary transition-colors cursor-pointer"
+            title={collapsed ? "How it works" : undefined}
+            className={`w-full min-h-11 flex items-center rounded-[12px] text-sm font-bold text-on-surface hover:bg-surface-container-high hover:text-primary transition-colors cursor-pointer ${
+              collapsed ? "justify-center px-0" : "gap-2.5 px-3 py-2"
+            }`}
           >
             <HelpCircle className="w-4 h-4 text-primary shrink-0" />
-            <span>How it works</span>
+            {!collapsed ? <span>How it works</span> : null}
           </button>
         </div>
       </div>
@@ -160,12 +217,20 @@ export function DashboardShell({ children }: DashboardShellProps) {
   return (
     <div className="min-h-dvh print:min-h-0 flex bg-background text-on-background">
       {/* Desktop Fixed Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 bg-surface-container-low border-r border-outline-variant lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 print:hidden">
-        {navContent}
+      <aside
+        className={`hidden lg:block shrink-0 bg-surface-container-low border-r border-outline-variant lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 transition-[width] duration-200 ease-out print:hidden ${
+          sidebarCollapsed ? "w-20" : "w-64"
+        }`}
+      >
+        {renderNavContent(sidebarCollapsed)}
       </aside>
 
       {/* Main Column + Top Header + Mobile Bottom Navigation */}
-      <div className="flex-1 flex flex-col min-w-0 lg:pl-64 print:pl-0">
+      <div
+        className={`flex-1 flex flex-col min-w-0 transition-[padding] duration-200 ease-out print:pl-0 ${
+          sidebarCollapsed ? "lg:pl-20" : "lg:pl-64"
+        }`}
+      >
         <header className="sticky top-0 z-30 h-14 lg:h-16 px-4 sm:px-6 lg:px-8 bg-surface-container-low/95 lg:bg-background/95 backdrop-blur-xs flex items-center justify-between gap-4 print:hidden">
           <div className="flex items-center gap-3 min-w-0">
             <Link href={ROUTES.DASHBOARD} className="lg:hidden shrink-0">
@@ -267,7 +332,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
         {mobileOpen ? (
           <div className="lg:hidden fixed inset-0 z-40 flex">
             <div className="w-64 bg-surface-container-low border-r border-outline-variant h-dvh">
-              {navContent}
+              {renderNavContent(false)}
             </div>
             <button
               type="button"

@@ -1,6 +1,10 @@
 import type { ArkLogoProps } from "@/types";
 
-export function ArkLogo({ variant = "primary", showSubtitle = false }: ArkLogoProps) {
+export function ArkLogo({
+  variant = "primary",
+  showSubtitle = false,
+  compact = false,
+}: ArkLogoProps) {
   const markBg =
     variant === "inverse" ? "bg-on-primary text-primary" : "bg-primary text-on-primary";
   const titleColor = variant === "inverse" ? "text-on-primary" : "text-on-surface";
@@ -33,14 +37,16 @@ export function ArkLogo({ variant = "primary", showSubtitle = false }: ArkLogoPr
           <path d="M10.2 18.5H13.8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
         </svg>
       </span>
-      <span className="flex flex-col leading-tight">
-        <span className={`text-base sm:text-lg font-bold tracking-tight ${titleColor}`}>
-          Ark Treasury
+      {!compact ? (
+        <span className="flex flex-col leading-tight">
+          <span className={`text-base sm:text-lg font-bold tracking-tight ${titleColor}`}>
+            Ark Treasury
+          </span>
+          {showSubtitle ? (
+            <span className={`text-[11px] font-mono ${subtitleColor}`}>WAT · NGN</span>
+          ) : null}
         </span>
-        {showSubtitle ? (
-          <span className={`text-[11px] font-mono ${subtitleColor}`}>WAT · NGN</span>
-        ) : null}
-      </span>
+      ) : null}
     </span>
   );
 }

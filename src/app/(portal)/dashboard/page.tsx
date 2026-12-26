@@ -10,6 +10,29 @@ import { ArrowRight, ArrowUpDown, UploadCloud } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+const EXCEPTION_CATEGORY_META: Record<string, { barClass: string; hint: string }> = {
+  UNMAPPED_ACCOUNT: {
+    barClass: "bg-primary",
+    hint: "Needs account mapping",
+  },
+  DUPLICATE_OR_RESEND: {
+    barClass: "bg-secondary",
+    hint: "Already posted to ledger",
+  },
+  INCOMPLETE_OR_UNREADABLE: {
+    barClass: "bg-tertiary",
+    hint: "Missing amount or fields",
+  },
+  FAILED_ATTEMPT: {
+    barClass: "bg-error",
+    hint: "Unsuccessful transfer",
+  },
+  NON_TRANSACTION_NOTICE: {
+    barClass: "bg-outline",
+    hint: "Bank service notice",
+  },
+};
+
 export default function DashboardOverviewPage() {
   const { data, isLoading } = usePortfolioSummary();
   const [trendSort, setTrendSort] = useState<SortOrder>("desc");
@@ -17,6 +40,9 @@ export default function DashboardOverviewPage() {
   if (isLoading) {
     return <PortalLoadingState variant="dashboard" label="Loading portfolio liquidity..." />;
   }
+
+  const exceptionBreakdown = data?.exceptionBreakdown ?? [];
+  const totalQuarantined = exceptionBreakdown.reduce((sum, item) => sum + item.count, 0);
 
   return (
     <div className="space-y-8">
@@ -254,41 +280,94 @@ export default function DashboardOverviewPage() {
       </section>
 
       {/* Quarantine breakdown */}
-      <section className="bg-surface-container-lowest border border-outline-variant rounded-[16px] p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-base font-semibold text-on-surface">
-              Data-quality quarantine summary
-            </h2>
-            <p className="text-xs text-on-surface-variant mt-0.5">
-              Exceptions isolated from posted balances pending operator review.
-            </p>
+      <section
+        aria-label="Data-quality quarantine summary"
+        className="bg-surface-container-lowest border border-outline-variant rounded-[12px] overflow-hidden"
+      >
+        <div className="px-5 py-4 border-b border-outline-variant flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-base font-semibold text-on-surface">Data quality quarantine</h2>
+            {totalQuarantined > 0 ? (
+              <span className="text-xs font-semibold tabular-nums text-tertiary">
+                {totalQuarantined} open
+              </span>
+            ) : null}
           </div>
           <Link
             href={ROUTES.QUARANTINE}
-            className="text-sm font-semibold text-primary hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded"
           >
-            Open queue
+            <span>Open queue</span>
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
           </Link>
         </div>
 
-        {(data?.exceptionBreakdown ?? []).length === 0 ? (
-          <p className="text-sm text-on-surface-variant">
+        {exceptionBreakdown.length === 0 ? (
+          <p className="px-5 py-6 text-sm text-on-surface-variant">
             No open quarantine exceptions. Upload an export to begin ingestion.
           </p>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            {(data?.exceptionBreakdown ?? []).map((item) => (
+          <div>
+            {totalQuarantined > 0 ? (
               <div
-                key={item.category}
-                className="bg-surface-container-low border border-outline-variant rounded-[12px] p-3.5"
+                className="px-5 pt-4 pb-3 border-b border-outline-variant bg-surface-container-low/40"
+                aria-hidden="true"
               >
-                <p className="text-xs text-on-surface-variant">
-                  {EXCEPTION_CATEGORY_LABELS[item.category] ?? item.category}
-                </p>
-                <p className="text-lg font-bold tabular-nums text-on-surface mt-1">{item.count}</p>
+                <div className="flex h-1.5 w-full overflow-hidden rounded-[3px] bg-surface-container-high gap-px">
+                  {exceptionBreakdown
+                    .filter((item) => item.count > 0)
+                    .map((item) => {
+                      const meta = EXCEPTION_CATEGORY_META[item.category];
+                      const pct = (item.count / totalQuarantined) * 100;
+                      return (
+                        <div
+                          key={item.category}
+                          style={{ width: `${pct}%` }}
+                          className={meta?.barClass ?? "bg-outline"}
+                        />
+                      );
+                    })}
+                </div>
               </div>
-            ))}
+            ) : null}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
+              {exceptionBreakdown.map((item, idx) => {
+                const meta = EXCEPTION_CATEGORY_META[item.category];
+                const share =
+                  totalQuarantined > 0 ? Math.round((item.count / totalQuarantined) * 100) : 0;
+                const isLast = idx === exceptionBreakdown.length - 1;
+
+                return (
+                  <Link
+                    key={item.category}
+                    href={ROUTES.QUARANTINE}
+                    className={`group min-w-0 p-4 sm:p-5 flex flex-col justify-between gap-2 hover:bg-surface-container-low/70 transition-colors focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-primary ${
+                      !isLast ? "border-b border-outline-variant lg:border-b-0 lg:border-r" : ""
+                    } ${idx % 2 === 0 ? "sm:border-r" : ""}`}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className={`w-2 h-2 shrink-0 rounded-[2px] ${meta?.barClass ?? "bg-outline"}`}
+                        aria-hidden="true"
+                      />
+                      <p className="text-xs font-medium text-on-surface-variant group-hover:text-on-surface transition-colors truncate">
+                        {EXCEPTION_CATEGORY_LABELS[item.category] ?? item.category}
+                      </p>
+                    </div>
+
+                    <div className="flex items-baseline justify-between gap-2">
+                      <p className="text-xl font-bold tabular-nums text-on-surface">{item.count}</p>
+                      <span className="text-xs tabular-nums text-on-surface-variant">{share}%</span>
+                    </div>
+
+                    <p className="text-[11px] text-on-surface-variant truncate">
+                      {meta?.hint ?? "Pending review"}
+                    </p>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
         )}
       </section>
