@@ -1,6 +1,5 @@
 "use client";
 
-import { MetricCard } from "@/components/shared/metric-card";
 import { PortalLoadingState } from "@/components/shared/portal-loading-state";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { EXCEPTION_CATEGORY_LABELS, ROUTES } from "@/constants";
@@ -34,45 +33,129 @@ export default function DashboardOverviewPage() {
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-4">
-        <MetricCard
-          label="Estimated portfolio balance"
-          value={formatCurrency(data?.totalEstimatedBalance ?? 0)}
-          subtext={`${data?.verifiedTransactionCount ?? 0} verified transactions`}
-        />
-        <MetricCard
-          label="Bank-reported balance"
-          value={
-            data?.totalBankReportedBalance !== null && data?.totalBankReportedBalance !== undefined
-              ? formatCurrency(data.totalBankReportedBalance)
-              : "No report yet"
-          }
-          subtext={
-            data?.totalVariance !== null && data?.totalVariance !== undefined
-              ? `Variance: ${formatCurrency(data.totalVariance)}`
-              : "Awaiting alert balance"
-          }
-          tone={data?.totalVariance && Math.abs(data.totalVariance) > 0 ? "error" : "default"}
-        />
-        <MetricCard
-          label="Total inflows / outflows"
-          value={formatCurrency(data?.netCashFlow ?? 0)}
-          subtext={
-            <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-              <span className="whitespace-nowrap">+{formatCurrency(data?.totalInflows ?? 0)}</span>
-              <span aria-hidden="true">/</span>
-              <span className="whitespace-nowrap">-{formatCurrency(data?.totalOutflows ?? 0)}</span>
-            </span>
-          }
-          tone={(data?.netCashFlow ?? 0) >= 0 ? "success" : "error"}
-        />
-        <MetricCard
-          label="Active risk flags & quarantine"
-          value={`${data?.openAlertsCount ?? 0} alerts · ${data?.openExceptionsCount ?? 0} quarantined`}
-          subtext="Quarantined items excluded from balances"
-          tone={(data?.openAlertsCount ?? 0) > 0 ? "error" : "default"}
-        />
-      </div>
+      <section
+        aria-label="Portfolio summary"
+        className="bg-surface-container-lowest border border-outline-variant rounded-[12px] overflow-hidden"
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[1.35fr_1fr_1fr_1fr]">
+          {/* Primary focal metric: Estimated portfolio balance */}
+          <div className="min-w-0 p-5 sm:p-6 flex flex-col justify-between gap-3 border-b border-outline-variant xl:border-b-0 sm:border-r">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-on-surface-variant">
+                Estimated portfolio balance
+              </p>
+              <Link
+                href={ROUTES.TRANSACTIONS}
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded"
+              >
+                <span>Ledger</span>
+                <ArrowRight className="w-3 h-3" aria-hidden="true" />
+              </Link>
+            </div>
+            <p
+              className={`text-2xl sm:text-[26px] font-bold tracking-tight tabular-nums leading-tight break-words ${
+                (data?.totalEstimatedBalance ?? 0) < 0 ? "text-error" : "text-on-surface"
+              }`}
+            >
+              {formatCurrency(data?.totalEstimatedBalance ?? 0)}
+            </p>
+            <p className="text-xs text-on-surface-variant tabular-nums">
+              {data?.verifiedTransactionCount ?? 0} verified transactions · WAT
+            </p>
+          </div>
+
+          {/* Bank-reported balance & variance */}
+          <div className="min-w-0 p-5 sm:p-6 flex flex-col justify-between gap-3 border-b border-outline-variant xl:border-b-0 xl:border-r">
+            <p className="text-xs font-medium text-on-surface-variant">Bank-reported balance</p>
+            <p className="text-xl font-bold tracking-tight tabular-nums leading-snug break-words text-on-surface">
+              {data?.totalBankReportedBalance !== null &&
+              data?.totalBankReportedBalance !== undefined
+                ? formatCurrency(data.totalBankReportedBalance)
+                : "No report yet"}
+            </p>
+            <div className="flex items-baseline justify-between gap-2 text-xs tabular-nums">
+              <span className="text-on-surface-variant">Variance</span>
+              {data?.totalVariance !== null && data?.totalVariance !== undefined ? (
+                <span
+                  className={`font-semibold ${
+                    Math.abs(data.totalVariance) > 0 ? "text-error" : "text-success"
+                  }`}
+                >
+                  {Math.abs(data.totalVariance) > 0
+                    ? formatCurrency(data.totalVariance)
+                    : "Matched"}
+                </span>
+              ) : (
+                <span className="text-on-surface-variant">Awaiting report</span>
+              )}
+            </div>
+          </div>
+
+          {/* Net cash flow with inflows / outflows breakdown */}
+          <div className="min-w-0 p-5 sm:p-6 flex flex-col justify-between gap-3 border-b border-outline-variant sm:border-b-0 sm:border-r">
+            <p className="text-xs font-medium text-on-surface-variant">Net cash flow</p>
+            <p
+              className={`text-xl font-bold tracking-tight tabular-nums leading-snug break-words ${
+                (data?.netCashFlow ?? 0) >= 0 ? "text-success" : "text-error"
+              }`}
+            >
+              {formatCurrency(data?.netCashFlow ?? 0)}
+            </p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs tabular-nums">
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <span className="text-on-surface-variant">In</span>
+                <span className="font-semibold text-success">
+                  +{formatCurrency(data?.totalInflows ?? 0)}
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <span className="text-on-surface-variant">Out</span>
+                <span className="font-semibold text-error">
+                  -{formatCurrency(data?.totalOutflows ?? 0)}
+                </span>
+              </span>
+            </div>
+          </div>
+
+          {/* Actionable risk flags & quarantine */}
+          <div className="min-w-0 p-5 sm:p-6 flex flex-col justify-between gap-3">
+            <p className="text-xs font-medium text-on-surface-variant">Exceptions &amp; alerts</p>
+            <div className="space-y-2">
+              <Link
+                href={ROUTES.ALERTS}
+                className="group flex items-center justify-between gap-2 text-sm rounded-[6px] -mx-1.5 px-1.5 py-0.5 hover:bg-surface-container-low transition-colors focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                <span className="text-on-surface-variant group-hover:text-on-surface transition-colors">
+                  Open risk alerts
+                </span>
+                <span
+                  className={`font-bold tabular-nums ${
+                    (data?.openAlertsCount ?? 0) > 0 ? "text-error" : "text-on-surface"
+                  }`}
+                >
+                  {data?.openAlertsCount ?? 0}
+                </span>
+              </Link>
+              <Link
+                href={ROUTES.QUARANTINE}
+                className="group flex items-center justify-between gap-2 text-sm rounded-[6px] -mx-1.5 px-1.5 py-0.5 hover:bg-surface-container-low transition-colors focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                <span className="text-on-surface-variant group-hover:text-on-surface transition-colors">
+                  Quarantined emails
+                </span>
+                <span
+                  className={`font-bold tabular-nums ${
+                    (data?.openExceptionsCount ?? 0) > 0 ? "text-tertiary" : "text-on-surface"
+                  }`}
+                >
+                  {data?.openExceptionsCount ?? 0}
+                </span>
+              </Link>
+            </div>
+            <p className="text-xs text-on-surface-variant">Excluded from posted balances</p>
+          </div>
+        </div>
+      </section>
 
       {/* Per-account cards */}
       <section className="space-y-4">
