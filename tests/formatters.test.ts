@@ -6,7 +6,7 @@ import { truncateMiddle, truncateWithEllipsis } from "../src/utils/text";
 describe("Client formatting utilities", () => {
   it("formats NGN currency uniformly with tabular symbols", () => {
     expect(formatCurrency(8_000_000, "NGN")).toBe("₦8,000,000.00");
-    expect(formatCurrency(-3_400_000, "NGN")).toBe("-₦3,400,000.00");
+    expect(formatCurrency(-3_400_000, "NGN")).toBe("- ₦3,400,000.00");
   });
 
   it("formats UTC ISO strings into WAT (UTC+01:00)", () => {

@@ -17,6 +17,8 @@ import {
   ChevronRight,
   Copy,
   Loader2,
+  Maximize2,
+  Minimize2,
   RotateCcw,
   Send,
   Wallet,
@@ -113,6 +115,7 @@ export default function CopilotPage() {
   const [question, setQuestion] = useState("");
   const [promptSetIndex, setPromptSetIndex] = useState(0);
   const [showCounterparties, setShowCounterparties] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [inspectTxId, setInspectTxId] = useState<string | null>(null);
@@ -159,9 +162,9 @@ export default function CopilotPage() {
 
   return (
     <div className="space-y-8">
-      {isLoading ? (
+      {!isExpanded && isLoading ? (
         <PortalLoadingState variant="centered" label="Preparing financial intelligence..." />
-      ) : summary ? (
+      ) : !isExpanded && summary ? (
         <>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <MetricCard
@@ -261,8 +264,43 @@ export default function CopilotPage() {
       ) : null}
 
       {/* Noah Chat Workspace */}
-      <section className="bg-surface-container-lowest border border-outline-variant rounded-[16px] p-5 sm:p-8">
-        <div className="max-w-2xl mx-auto flex flex-col gap-6">
+      <section
+        className={`bg-surface-container-lowest border border-outline-variant rounded-[16px] p-5 sm:p-8 flex flex-col gap-6 ${
+          isExpanded ? "min-h-[calc(100vh-9rem)]" : ""
+        }`}
+      >
+        <div className="w-full flex items-center justify-between gap-2">
+          <span className="text-[11px] font-medium text-on-surface-variant">
+            {turns.length > 0 ? turns[0]?.timestamp : "Noah Chat"}
+          </span>
+          <div className="flex items-center gap-3">
+            {turns.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => setTurns([])}
+                disabled={askMutation.isPending}
+                className="text-xs font-semibold text-primary hover:underline cursor-pointer disabled:opacity-50"
+              >
+                New chat
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => setIsExpanded((prev) => !prev)}
+              title={isExpanded ? "Minimize chat" : "Maximize chat"}
+              aria-label={isExpanded ? "Minimize chat" : "Maximize chat"}
+              className="h-8 w-8 inline-flex items-center justify-center rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer"
+            >
+              {isExpanded ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
+
+        <div
+          className={`mx-auto w-full flex flex-col gap-6 ${
+            isExpanded ? "max-w-4xl flex-1 justify-between" : "max-w-2xl"
+          }`}
+        >
           {turns.length === 0 ? (
             <>
               <div className="text-center space-y-2.5 pt-2">
@@ -331,107 +369,95 @@ export default function CopilotPage() {
               </div>
             </>
           ) : (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-medium text-on-surface-variant">
-                  {turns[0]?.timestamp}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setTurns([])}
-                  disabled={askMutation.isPending}
-                  className="text-xs font-semibold text-primary hover:underline cursor-pointer disabled:opacity-50"
-                >
-                  New chat
-                </button>
-              </div>
-
-              <div className="space-y-5 max-h-[520px] overflow-y-auto no-scrollbar pr-1">
-                {turns.map((turn) => (
-                  <div key={turn.id} className="space-y-3">
-                    {/* User bubble (right) */}
-                    <div className="flex justify-end">
-                      <div className="max-w-[82%] rounded-2xl rounded-br-xs bg-primary text-on-primary px-4 py-2.5 text-sm leading-relaxed">
-                        {turn.question}
-                      </div>
-                    </div>
-
-                    {/* Noah reply (left) */}
-                    <div className="flex items-end gap-2.5">
-                      <div className="w-8 h-8 rounded-full bg-surface-container-low border border-outline-variant flex items-center justify-center shrink-0">
-                        <NoahMascot size="sm" />
-                      </div>
-
-                      {!turn.result ? (
-                        <div className="space-y-1.5 max-w-[85%]">
-                          <p className="inline-flex items-center gap-1.5 text-xs text-on-surface-variant px-1">
-                            <Loader2 className="w-3 h-3 animate-spin motion-reduce:animate-none" />
-                            <span>Checking verified treasury records...</span>
-                          </p>
-                          <div className="inline-flex items-center gap-1.5 rounded-2xl rounded-bl-xs bg-surface-container-low px-4 py-3 text-on-surface-variant">
-                            <span className="w-1.5 h-1.5 rounded-full bg-on-surface-variant/60" />
-                            <span className="w-1.5 h-1.5 rounded-full bg-on-surface-variant/60" />
-                            <span className="w-1.5 h-1.5 rounded-full bg-on-surface-variant/60" />
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="space-y-2 max-w-[85%]">
-                          <p className="inline-flex items-center gap-1 text-xs text-on-surface-variant px-1">
-                            <Check className="w-3.5 h-3.5 text-success" />
-                            <span>Checked verified ledger records ({turn.result.sourceMode})</span>
-                          </p>
-
-                          <div className="rounded-2xl rounded-bl-xs bg-surface-container-low px-4 py-3 space-y-3 text-sm text-on-surface leading-relaxed">
-                            <p className="whitespace-pre-wrap">{turn.result.answer}</p>
-
-                            {turn.result.citations.length > 0 ? (
-                              <div className="flex flex-wrap gap-2 pt-1">
-                                {turn.result.citations.map((c) => (
-                                  <button
-                                    key={c.transactionId}
-                                    type="button"
-                                    onClick={() => setInspectTxId(c.transactionId)}
-                                    className="px-3 py-1 rounded-full bg-surface-container-lowest border border-primary/30 hover:border-primary hover:bg-secondary-container/40 text-xs font-medium text-primary transition-colors cursor-pointer"
-                                  >
-                                    {c.reference} · {c.amount}
-                                  </button>
-                                ))}
-                              </div>
-                            ) : null}
-                          </div>
-
-                          <div className="flex items-center gap-3 px-1 text-on-surface-variant">
-                            <button
-                              type="button"
-                              onClick={() => handleCopy(turn.id, turn.result?.answer ?? "")}
-                              title="Copy answer"
-                              aria-label="Copy answer"
-                              className="inline-flex items-center gap-1 text-xs hover:text-on-surface transition-colors cursor-pointer"
-                            >
-                              {copiedId === turn.id ? (
-                                <Check className="w-3.5 h-3.5 text-success" />
-                              ) : (
-                                <Copy className="w-3.5 h-3.5" />
-                              )}
-                            </button>
-                            <button
-                              type="button"
-                              disabled={askMutation.isPending}
-                              onClick={() => submitQuestion(turn.question)}
-                              title="Ask again"
-                              aria-label="Ask again"
-                              className="inline-flex items-center gap-1 text-xs hover:text-on-surface transition-colors cursor-pointer disabled:opacity-50"
-                            >
-                              <RotateCcw className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                      )}
+            <div
+              className={`space-y-5 overflow-y-auto no-scrollbar pr-1 ${
+                isExpanded ? "flex-1 max-h-[calc(100vh-19rem)]" : "max-h-[520px]"
+              }`}
+            >
+              {turns.map((turn) => (
+                <div key={turn.id} className="space-y-3">
+                  {/* User bubble (right) */}
+                  <div className="flex justify-end">
+                    <div className="max-w-[82%] rounded-2xl rounded-br-xs bg-primary text-on-primary px-4 py-2.5 text-sm leading-relaxed">
+                      {turn.question}
                     </div>
                   </div>
-                ))}
-                <div ref={chatEndRef} />
-              </div>
+
+                  {/* Noah reply (left) */}
+                  <div className="flex items-end gap-2.5">
+                    <div className="w-8 h-8 rounded-full bg-surface-container-low border border-outline-variant flex items-center justify-center shrink-0">
+                      <NoahMascot size="sm" />
+                    </div>
+
+                    {!turn.result ? (
+                      <div className="space-y-1.5 max-w-[85%]">
+                        <p className="inline-flex items-center gap-1.5 text-xs text-on-surface-variant px-1">
+                          <Loader2 className="w-3 h-3 animate-spin motion-reduce:animate-none" />
+                          <span>Checking verified treasury records...</span>
+                        </p>
+                        <div className="inline-flex items-center gap-1.5 rounded-2xl rounded-bl-xs bg-surface-container-low px-4 py-3 text-on-surface-variant">
+                          <span className="w-1.5 h-1.5 rounded-full bg-on-surface-variant/60" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-on-surface-variant/60" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-on-surface-variant/60" />
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="space-y-2 max-w-[85%]">
+                        <p className="inline-flex items-center gap-1 text-xs text-on-surface-variant px-1">
+                          <Check className="w-3.5 h-3.5 text-success" />
+                          <span>Checked verified ledger records ({turn.result.sourceMode})</span>
+                        </p>
+
+                        <div className="rounded-2xl rounded-bl-xs bg-surface-container-low px-4 py-3 space-y-3 text-sm text-on-surface leading-relaxed">
+                          <p className="whitespace-pre-wrap">{turn.result.answer}</p>
+
+                          {turn.result.citations.length > 0 ? (
+                            <div className="flex flex-wrap gap-2 pt-1">
+                              {turn.result.citations.map((c) => (
+                                <button
+                                  key={c.transactionId}
+                                  type="button"
+                                  onClick={() => setInspectTxId(c.transactionId)}
+                                  className="px-3 py-1 rounded-full bg-surface-container-lowest border border-primary/30 hover:border-primary hover:bg-secondary-container/40 text-xs font-medium text-primary transition-colors cursor-pointer"
+                                >
+                                  {c.reference} · {c.amount}
+                                </button>
+                              ))}
+                            </div>
+                          ) : null}
+                        </div>
+
+                        <div className="flex items-center gap-3 px-1 text-on-surface-variant">
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(turn.id, turn.result?.answer ?? "")}
+                            title="Copy answer"
+                            aria-label="Copy answer"
+                            className="inline-flex items-center gap-1 text-xs hover:text-on-surface transition-colors cursor-pointer"
+                          >
+                            {copiedId === turn.id ? (
+                              <Check className="w-3.5 h-3.5 text-success" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={askMutation.isPending}
+                            onClick={() => submitQuestion(turn.question)}
+                            title="Ask again"
+                            aria-label="Ask again"
+                            className="inline-flex items-center gap-1 text-xs hover:text-on-surface transition-colors cursor-pointer disabled:opacity-50"
+                          >
+                            <RotateCcw className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+              <div ref={chatEndRef} />
             </div>
           )}
 
