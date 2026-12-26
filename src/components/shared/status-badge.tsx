@@ -30,6 +30,11 @@ const ACTION_BADGE_STYLES: Record<string, string> = {
   EXCEPTION_DISMISSED: "text-on-surface-variant",
   ALERT_ACKNOWLEDGED: "text-tertiary",
   ALERT_RESOLVED: "text-success",
+  DUPLICATE_OR_RESEND: "text-amber-600",
+  FAILED_ATTEMPT: "text-error",
+  INCOMPLETE_OR_UNREADABLE: "text-purple-600",
+  UNMAPPED_ACCOUNT: "text-primary",
+  NON_TRANSACTION_NOTICE: "text-teal-600",
 };
 
 export function StatusBadge({ status }: StatusBadgeProps) {
@@ -38,12 +43,12 @@ export function StatusBadge({ status }: StatusBadgeProps) {
 
   const actionStyle = ACTION_BADGE_STYLES[upper];
   if (actionStyle) {
-    return <span className={`text-xs font-bold tracking-wide ${actionStyle}`}>{label}</span>;
+    return <span className={`text-xs font-extrabold tracking-wide ${actionStyle}`}>{label}</span>;
   }
 
   if (POSITIVE_STATUSES.has(upper)) {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-xs font-semibold bg-secondary-container/40 text-success border border-success/30">
+      <span className="inline-flex items-center gap-1 text-xs font-extrabold tracking-wide text-success">
         <span aria-hidden="true">↗</span>
         <span>{label}</span>
       </span>
@@ -52,7 +57,7 @@ export function StatusBadge({ status }: StatusBadgeProps) {
 
   if (NEGATIVE_STATUSES.has(upper)) {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-xs font-semibold bg-error-container text-on-error-container border border-error/30">
+      <span className="inline-flex items-center gap-1 text-xs font-extrabold tracking-wide text-error">
         <span aria-hidden="true">↘</span>
         <span>{label}</span>
       </span>
@@ -60,7 +65,7 @@ export function StatusBadge({ status }: StatusBadgeProps) {
   }
 
   return (
-    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-xs font-semibold bg-surface-container-high text-on-surface-variant border border-outline-variant">
+    <span className="inline-flex items-center gap-1 text-xs font-extrabold tracking-wide text-on-surface-variant">
       <span aria-hidden="true">—</span>
       <span>{label}</span>
     </span>

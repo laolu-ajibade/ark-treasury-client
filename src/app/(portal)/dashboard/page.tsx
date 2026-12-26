@@ -87,7 +87,8 @@ export default function DashboardOverviewPage() {
                 <div>
                   <h3 className="text-base font-semibold text-on-surface">{account.entityName}</h3>
                   <p className="text-xs text-on-surface-variant font-mono mt-0.5">
-                    {account.bankName} · {account.accountMask}
+                    {account.bankName} ·{" "}
+                    <span className="font-bold text-lime-600">{account.accountMask}</span>
                   </p>
                 </div>
                 <StatusBadge
@@ -158,6 +159,77 @@ export default function DashboardOverviewPage() {
             </div>
           ))}
         </div>
+      </section>
+
+      {/* Historical cash flow trends */}
+      <section className="bg-surface-container-lowest border border-outline-variant rounded-[16px] p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-base font-semibold text-on-surface">
+            Historical cash flow trends (WAT)
+          </h2>
+          <div className="flex items-center gap-4 text-xs text-on-surface-variant">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-xs bg-success" aria-hidden="true" />
+              Inflows
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-xs bg-error" aria-hidden="true" />
+              Outflows
+            </span>
+          </div>
+        </div>
+
+        {(data?.dailyTrends ?? []).length === 0 ? (
+          <p className="text-sm text-on-surface-variant">
+            No transaction history yet. Upload an export to view daily cash flow trends.
+          </p>
+        ) : (
+          (() => {
+            const trends = data?.dailyTrends ?? [];
+            const maxVolume = Math.max(1, ...trends.map((d) => Math.max(d.inflows, d.outflows)));
+            return (
+              <div className="divide-y divide-outline-variant">
+                {trends.map((day) => {
+                  const inflowPct = Math.round((day.inflows / maxVolume) * 100);
+                  const outflowPct = Math.round((day.outflows / maxVolume) * 100);
+                  return (
+                    <div
+                      key={day.dateWat}
+                      className="py-3 grid grid-cols-1 md:grid-cols-12 items-center gap-3 text-xs"
+                    >
+                      <span className="md:col-span-2 font-mono text-on-surface-variant">
+                        {day.dateWat}
+                      </span>
+                      <div className="md:col-span-5 space-y-1.5">
+                        <div className="h-2 rounded-xs bg-surface-container-low overflow-hidden">
+                          <div className="h-full bg-success" style={{ width: `${inflowPct}%` }} />
+                        </div>
+                        <div className="h-2 rounded-xs bg-surface-container-low overflow-hidden">
+                          <div className="h-full bg-error" style={{ width: `${outflowPct}%` }} />
+                        </div>
+                      </div>
+                      <div className="md:col-span-5 flex flex-wrap items-center justify-between md:justify-end gap-x-4 gap-y-1 tabular-nums">
+                        <span className="text-success font-medium">
+                          +{formatCurrency(day.inflows)}
+                        </span>
+                        <span className="text-error font-medium">
+                          -{formatCurrency(day.outflows)}
+                        </span>
+                        <span
+                          className={`font-semibold min-w-[110px] text-right ${
+                            day.netCashFlow >= 0 ? "text-on-surface" : "text-error"
+                          }`}
+                        >
+                          Net {formatCurrency(day.netCashFlow)}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })()
+        )}
       </section>
 
       {/* Quarantine breakdown */}

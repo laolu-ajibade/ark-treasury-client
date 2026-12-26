@@ -13,6 +13,7 @@ export function DataTableToolbar({
   onSearchChange,
   searchPlaceholder = "Search records...",
   filters = [],
+  extraControls,
   viewAllHref,
   onExport,
   onRefresh,
@@ -97,6 +98,8 @@ export function DataTableToolbar({
             <ChevronDown className="w-3.5 h-3.5 text-on-surface-variant pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
           </div>
         ))}
+
+        {extraControls}
       </div>
 
       {/* Right Controls */}

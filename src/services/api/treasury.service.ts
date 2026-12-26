@@ -82,6 +82,8 @@ export async function fetchAllTransactions(params?: {
   pageSize?: number;
   direction?: string;
   accountStatus?: string;
+  dateFrom?: string;
+  dateTo?: string;
   search?: string;
   sort?: "asc" | "desc";
 }): Promise<PaginatedResponse<LedgerTransaction>> {
@@ -90,6 +92,8 @@ export async function fetchAllTransactions(params?: {
   if (params?.pageSize) sp.set("pageSize", String(params.pageSize));
   if (params?.direction) sp.set("direction", params.direction);
   if (params?.accountStatus) sp.set("accountStatus", params.accountStatus);
+  if (params?.dateFrom) sp.set("dateFrom", params.dateFrom);
+  if (params?.dateTo) sp.set("dateTo", params.dateTo);
   if (params?.search) sp.set("search", params.search);
   if (params?.sort) sp.set("sort", params.sort);
   const qs = sp.toString();
@@ -102,6 +106,8 @@ export async function fetchAuditLogs(params?: {
   page?: number;
   pageSize?: number;
   action?: string;
+  dateFrom?: string;
+  dateTo?: string;
   search?: string;
   sort?: "asc" | "desc";
 }): Promise<PaginatedResponse<AuditLogItem>> {
@@ -109,6 +115,8 @@ export async function fetchAuditLogs(params?: {
   if (params?.page) sp.set("page", String(params.page));
   if (params?.pageSize) sp.set("pageSize", String(params.pageSize));
   if (params?.action) sp.set("action", params.action);
+  if (params?.dateFrom) sp.set("dateFrom", params.dateFrom);
+  if (params?.dateTo) sp.set("dateTo", params.dateTo);
   if (params?.search) sp.set("search", params.search);
   if (params?.sort) sp.set("sort", params.sort);
   const qs = sp.toString();
@@ -136,6 +144,16 @@ export async function dismissException(id: string, note?: string): Promise<Excep
   return apiRequest<ExceptionItem>(`${API_ENDPOINTS.EXCEPTIONS}/${id}/dismiss`, {
     method: "POST",
     body: JSON.stringify({ note }),
+  });
+}
+
+export async function bulkDismissExceptions(
+  ids: string[],
+  note?: string,
+): Promise<{ dismissedCount: number }> {
+  return apiRequest<{ dismissedCount: number }>(`${API_ENDPOINTS.EXCEPTIONS}/bulk-dismiss`, {
+    method: "POST",
+    body: JSON.stringify({ ids, note }),
   });
 }
 

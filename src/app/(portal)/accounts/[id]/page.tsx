@@ -34,7 +34,7 @@ export default function AccountLedgerPage() {
             {account ? (
               <>
                 {account.entityName}{" "}
-                <span className="font-mono font-bold text-primary">({account.accountMask})</span>
+                <span className="font-mono font-bold text-lime-600">{account.accountMask}</span>
               </>
             ) : (
               "Account ledger"

@@ -6,8 +6,21 @@ import { useToast } from "@/components/shared/toast-provider";
 import { TABLE_CONFIG, UPLOAD_CONSTRAINTS } from "@/constants";
 import { useIngestionBatches, useUploadEmailExport } from "@/hooks/useTreasury";
 import { formatWatDateTime } from "@/utils/date";
-import { FileUp, UploadCloud } from "lucide-react";
+import { CheckCircle2, FileText, FileUp, Loader2, UploadCloud, X } from "lucide-react";
 import { type DragEvent, type FormEvent, useRef, useState } from "react";
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${kb.toFixed(1)} KB`;
+  return `${(kb / 1024).toFixed(2)} MB`;
+}
+
+function getFileFormatLabel(filename: string): string {
+  const ext = filename.split(".").pop()?.toUpperCase();
+  if (!ext) return "FILE";
+  return ext === "JPEG" ? "JPG" : ext;
+}
 
 export default function IngestionPage() {
   const { showToast } = useToast();
@@ -61,6 +74,11 @@ export default function IngestionPage() {
     handleFilePick(droppedFile);
   };
 
+  const handleClearFile = () => {
+    setSelectedFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
   const handleUpload = async (event: FormEvent) => {
     event.preventDefault();
     if (!selectedFile) {
@@ -73,8 +91,7 @@ export default function IngestionPage() {
       "success",
       `Ingested ${result.postedCount} verified, ${result.quarantinedCount} quarantined, ${result.skippedDuplicateCount} skipped duplicates.`,
     );
-    setSelectedFile(null);
-    if (fileInputRef.current) fileInputRef.current.value = "";
+    handleClearFile();
   };
 
   return (
@@ -85,60 +102,140 @@ export default function IngestionPage() {
 
       <form
         onSubmit={handleUpload}
-        className="bg-surface-container-lowest border border-outline-variant rounded-[24px] p-6 sm:p-8 space-y-5"
+        className="bg-surface-container-lowest border border-outline-variant rounded-[16px] overflow-hidden shadow-card"
       >
-        <div
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-          className={`border border-dashed rounded-[16px] p-8 text-center space-y-3 transition-colors duration-150 ease-out ${
-            isDragging
-              ? "border-primary bg-surface-container"
-              : "border-outline bg-surface-container-low"
-          }`}
-        >
-          <div className="w-12 h-12 rounded-[12px] bg-secondary-container text-primary flex items-center justify-center mx-auto">
-            <UploadCloud className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-on-surface">
-              {selectedFile
-                ? selectedFile.name
-                : isDragging
-                  ? "Drop file here to prepare upload"
-                  : "Drag & drop .mbox, .csv, or a bank alert screenshot"}
-            </p>
-            <p className="text-xs text-on-surface-variant mt-1">
-              Supports plain-text/HTML emails and PNG/JPG/WebP screenshots in WAT (UTC+01:00) up to
-              10 MB.
-            </p>
-          </div>
-          <div>
-            <label
-              htmlFor="export-file-input"
-              className="min-h-11 inline-flex items-center gap-2 px-4 py-2 rounded-[12px] bg-surface-container-lowest border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container-high cursor-pointer"
-            >
-              <FileUp className="w-4 h-4" />
-              <span>Choose file</span>
-            </label>
-            <input
-              ref={fileInputRef}
-              id="export-file-input"
-              type="file"
-              accept=".mbox,.csv,.png,.jpg,.jpeg,.webp"
-              className="sr-only"
-              onChange={(e) => handleFilePick(e.target.files?.[0])}
-            />
+        <div className="p-5 sm:p-6">
+          <input
+            ref={fileInputRef}
+            id="export-file-input"
+            type="file"
+            accept=".mbox,.csv,.png,.jpg,.jpeg,.webp"
+            className="sr-only"
+            onChange={(e) => handleFilePick(e.target.files?.[0])}
+          />
+
+          <div
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            className={`rounded-[12px] border border-dashed transition-colors duration-150 ease-out ${
+              isDragging
+                ? "border-primary bg-secondary-container/40"
+                : selectedFile
+                  ? "border-primary/40 bg-surface-container-low"
+                  : "border-outline bg-surface-container-low hover:border-primary/50"
+            }`}
+          >
+            {selectedFile ? (
+              <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start sm:items-center gap-4 min-w-0">
+                  <div className="w-11 h-11 rounded-[10px] bg-secondary-container text-primary flex items-center justify-center shrink-0">
+                    <FileText className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-sm font-mono font-semibold text-on-surface truncate">
+                        {selectedFile.name}
+                      </p>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded bg-secondary-container text-primary text-[11px] font-mono font-semibold">
+                        {getFileFormatLabel(selectedFile.name)}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-on-surface-variant">
+                      <span className="tabular-nums">{formatFileSize(selectedFile.size)}</span>
+                      <span aria-hidden="true">•</span>
+                      <span className="inline-flex items-center gap-1 text-lime-600 font-medium">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        Ready to ingest
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                  <label
+                    htmlFor="export-file-input"
+                    className="min-h-10 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-surface-container-lowest border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container-high transition-colors cursor-pointer"
+                  >
+                    <FileUp className="w-3.5 h-3.5" />
+                    <span>Replace</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleClearFile}
+                    disabled={uploadMutation.isPending}
+                    title="Remove selected file"
+                    aria-label="Remove selected file"
+                    className="h-10 w-10 inline-flex items-center justify-center rounded-[10px] text-on-surface-variant hover:text-error hover:bg-surface-container-high transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="px-6 py-9 text-center space-y-4">
+                <div className="w-12 h-12 rounded-[12px] bg-secondary-container text-primary flex items-center justify-center mx-auto">
+                  <UploadCloud className="w-6 h-6" />
+                </div>
+
+                <div className="space-y-1.5 max-w-md mx-auto">
+                  <p className="text-sm font-semibold text-on-surface">
+                    {isDragging
+                      ? "Drop file here to prepare upload"
+                      : "Drag & drop your bank alert export"}
+                  </p>
+                  <p className="text-xs text-on-surface-variant leading-relaxed">
+                    Plain-text or HTML email exports and alert screenshots normalized to WAT
+                    (UTC+01:00).
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-mono text-on-surface-variant">
+                  <span className="px-2 py-0.5 rounded bg-surface-container-lowest border border-outline-variant">
+                    .mbox
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-surface-container-lowest border border-outline-variant">
+                    .csv
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-surface-container-lowest border border-outline-variant">
+                    PNG / JPG / WebP
+                  </span>
+                  <span className="px-2 py-0.5 text-on-surface-variant">Max 10 MB</span>
+                </div>
+
+                <div className="pt-1">
+                  <label
+                    htmlFor="export-file-input"
+                    className="min-h-11 inline-flex items-center gap-2 px-4 py-2 rounded-[10px] bg-surface-container-lowest border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container-high transition-colors cursor-pointer"
+                  >
+                    <FileUp className="w-4 h-4" />
+                    <span>Choose file</span>
+                  </label>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
-        <div className="flex items-center justify-end">
+        <div className="px-5 sm:px-6 py-3.5 border-t border-outline-variant bg-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-xs text-on-surface-variant">
+            {uploadMutation.isPending
+              ? "Parsing emails, normalizing timestamps to WAT, and updating ledgers..."
+              : selectedFile
+                ? "Duplicates are automatically skipped; unmapped or malformed emails are quarantined."
+                : "Select or drop an export file above to begin ingestion."}
+          </p>
           <button
             type="submit"
             disabled={!selectedFile || uploadMutation.isPending}
-            className="min-h-11 px-5 py-2.5 rounded-[12px] bg-primary hover:bg-primary-container text-on-primary text-sm font-semibold transition-colors duration-150 ease-out cursor-pointer disabled:opacity-50"
+            className="min-h-11 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-xs font-semibold transition-colors duration-150 ease-out cursor-pointer disabled:opacity-50 shrink-0"
           >
-            {uploadMutation.isPending ? "Ingesting export..." : "Ingest email export"}
+            {uploadMutation.isPending ? (
+              <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" />
+            ) : (
+              <UploadCloud className="w-4 h-4" />
+            )}
+            <span>{uploadMutation.isPending ? "Ingesting export..." : "Ingest email export"}</span>
           </button>
         </div>
       </form>

@@ -5,5 +5,5 @@ export function formatCurrency(amount: number, currencyCode = "NGN"): string {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
-  return safeAmount < 0 ? `-${prefix}${formatted}` : `${prefix}${formatted}`;
+  return safeAmount < 0 ? `- ${prefix}${formatted}` : `${prefix}${formatted}`;
 }

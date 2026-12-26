@@ -15,6 +15,8 @@ export default function TransactionsPage() {
   const [txSearch, setTxSearch] = useState("");
   const [txDirection, setTxDirection] = useState("");
   const [txAccountStatus, setTxAccountStatus] = useState("");
+  const [txDateFrom, setTxDateFrom] = useState("");
+  const [txDateTo, setTxDateTo] = useState("");
   const [inspectTxId, setInspectTxId] = useState<string | null>(null);
 
   const { data, isLoading, refetch } = useAllTransactions({
@@ -24,6 +26,8 @@ export default function TransactionsPage() {
     search: txSearch.trim() || undefined,
     direction: txDirection || undefined,
     accountStatus: txAccountStatus || undefined,
+    dateFrom: txDateFrom || undefined,
+    dateTo: txDateTo || undefined,
   });
 
   return (
@@ -57,6 +61,8 @@ export default function TransactionsPage() {
           searchQuery: txSearch,
           directionFilter: txDirection,
           accountStatusFilter: txAccountStatus,
+          dateFrom: txDateFrom,
+          dateTo: txDateTo,
           onPageChange: setTxPage,
           onToggleSort: () => setTxSort((prev) => (prev === "desc" ? "asc" : "desc")),
           onSearchChange: (q) => {
@@ -71,10 +77,20 @@ export default function TransactionsPage() {
             setTxAccountStatus(val);
             setTxPage(1);
           },
+          onDateFromChange: (val) => {
+            setTxDateFrom(val);
+            setTxPage(1);
+          },
+          onDateToChange: (val) => {
+            setTxDateTo(val);
+            setTxPage(1);
+          },
           onReset: () => {
             setTxSearch("");
             setTxDirection("");
             setTxAccountStatus("");
+            setTxDateFrom("");
+            setTxDateTo("");
             setTxSort("desc");
             setTxPage(1);
           },

@@ -1,6 +1,7 @@
 "use client";
 
 import { DataTableToolbar } from "@/components/shared/data-table-toolbar";
+import { DateRangePicker } from "@/components/shared/date-range-picker";
 import { PortalLoadingState } from "@/components/shared/portal-loading-state";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { TablePagination } from "@/components/shared/table-pagination";
@@ -8,6 +9,7 @@ import { useToast } from "@/components/shared/toast-provider";
 import { TABLE_CONFIG } from "@/constants";
 import type { LedgerTableProps, SortOrder } from "@/types";
 import { formatCurrency } from "@/utils/currency";
+import { isWithinWatDateRange } from "@/utils/date";
 import { truncateWithEllipsis } from "@/utils/text";
 import { Eye } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -26,6 +28,8 @@ export function LedgerTable({
   const [searchQuery, setSearchQuery] = useState("");
   const [directionFilter, setDirectionFilter] = useState("");
   const [accountStatusFilter, setAccountStatusFilter] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [page, setPage] = useState(1);
 
   const activeSort = serverPagination ? serverPagination.sortOrder : sortOrder;
@@ -34,6 +38,8 @@ export function LedgerTable({
   const activeAccountStatus = serverPagination
     ? serverPagination.accountStatusFilter
     : accountStatusFilter;
+  const activeDateFrom = serverPagination ? (serverPagination.dateFrom ?? "") : dateFrom;
+  const activeDateTo = serverPagination ? (serverPagination.dateTo ?? "") : dateTo;
 
   const filteredAndSorted = useMemo(() => {
     if (serverPagination) {
@@ -44,6 +50,7 @@ export function LedgerTable({
       if (directionFilter && tx.direction !== directionFilter) return false;
       if (accountStatusFilter === "DELETED" && !tx.accountIsDeleted) return false;
       if (accountStatusFilter === "ACTIVE" && tx.accountIsDeleted) return false;
+      if (!isWithinWatDateRange(tx.transactionTimeUtc, dateFrom, dateTo)) return false;
       if (!q) return true;
       return (
         tx.reference.toLowerCase().includes(q) ||
@@ -64,6 +71,8 @@ export function LedgerTable({
     searchQuery,
     directionFilter,
     accountStatusFilter,
+    dateFrom,
+    dateTo,
     sortOrder,
   ]);
 
@@ -119,7 +128,7 @@ export function LedgerTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest shadow-card">
+    <div className="rounded-lg border border-outline-variant bg-surface-container-lowest shadow-card">
       <DataTableToolbar
         sortOrder={activeSort}
         onToggleSort={() => {
@@ -177,6 +186,24 @@ export function LedgerTable({
             ],
           },
         ]}
+        extraControls={
+          !maxVisibleRows ? (
+            <DateRangePicker
+              from={activeDateFrom}
+              to={activeDateTo}
+              onApply={(nextFrom, nextTo) => {
+                if (serverPagination) {
+                  serverPagination.onDateFromChange?.(nextFrom);
+                  serverPagination.onDateToChange?.(nextTo);
+                } else {
+                  setDateFrom(nextFrom);
+                  setDateTo(nextTo);
+                  setPage(1);
+                }
+              }}
+            />
+          ) : null
+        }
         viewAllHref={viewAllHref}
         onExport={handleExportCsv}
         onRefresh={onRefresh}
@@ -187,6 +214,8 @@ export function LedgerTable({
             setSearchQuery("");
             setDirectionFilter("");
             setAccountStatusFilter("");
+            setDateFrom("");
+            setDateTo("");
             setSortOrder("asc");
             setPage(1);
           }
@@ -240,7 +269,12 @@ export function LedgerTable({
                         tx.accountIsDeleted ? "text-error" : "text-on-surface-variant"
                       }`}
                     >
-                      {tx.accountName} ({tx.accountMask})
+                      {tx.accountName}{" "}
+                      <span
+                        className={tx.accountIsDeleted ? "" : "font-mono font-bold text-lime-600"}
+                      >
+                        {tx.accountMask}
+                      </span>
                     </p>
                   </td>
                   <td className="px-4 py-3">

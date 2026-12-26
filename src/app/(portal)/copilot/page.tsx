@@ -56,7 +56,7 @@ export default function CopilotPage() {
             <MetricCard
               label="Net cash flow (verified)"
               value={formatCurrency(summary.netCashFlow)}
-              subtext={`+${formatCurrency(summary.totalInflows)} / -${formatCurrency(summary.totalOutflows)}`}
+              subtext={`+ ${formatCurrency(summary.totalInflows)} / - ${formatCurrency(summary.totalOutflows)}`}
               tone={summary.netCashFlow >= 0 ? "success" : "error"}
             />
             <MetricCard
@@ -80,7 +80,7 @@ export default function CopilotPage() {
                       {cp.counterparty} ({cp.transactionCount})
                     </span>
                     <span className="font-bold tabular-nums text-success">
-                      +{formatCurrency(cp.totalAmount)}
+                      + {formatCurrency(cp.totalAmount)}
                     </span>
                   </div>
                 ))}
@@ -96,7 +96,7 @@ export default function CopilotPage() {
                       {cp.counterparty} ({cp.transactionCount})
                     </span>
                     <span className="font-bold tabular-nums text-error">
-                      -{formatCurrency(cp.totalAmount)}
+                      - {formatCurrency(cp.totalAmount)}
                     </span>
                   </div>
                 ))}

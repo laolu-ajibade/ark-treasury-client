@@ -70,6 +70,7 @@ export interface DataTableToolbarProps {
   onSearchChange?: (query: string) => void;
   searchPlaceholder?: string;
   filters?: TableFilterConfig[];
+  extraControls?: ReactNode;
   viewAllHref?: string;
   onExport?: () => void;
   onRefresh?: () => Promise<void> | void;
@@ -84,11 +85,15 @@ export interface LedgerServerPagination {
   searchQuery: string;
   directionFilter: string;
   accountStatusFilter: string;
+  dateFrom?: string;
+  dateTo?: string;
   onPageChange: (page: number) => void;
   onToggleSort: () => void;
   onSearchChange: (q: string) => void;
   onDirectionChange: (val: string) => void;
   onAccountStatusChange: (val: string) => void;
+  onDateFromChange?: (val: string) => void;
+  onDateToChange?: (val: string) => void;
   onReset: () => void;
 }
 
@@ -105,6 +110,12 @@ export interface LedgerTableProps {
 export interface ExceptionsTableProps {
   items: import("./domain").ExceptionItem[];
   selectedId?: string | null;
+  selectedIds?: Set<string>;
+  onToggleSelect?: (id: string) => void;
+  onToggleSelectAll?: (ids: string[], checked: boolean) => void;
+  onBulkDismiss?: () => void;
+  onClearSelection?: () => void;
+  isBulkDismissing?: boolean;
   isLoading?: boolean;
   categoryFilter: string;
   statusFilter: string;

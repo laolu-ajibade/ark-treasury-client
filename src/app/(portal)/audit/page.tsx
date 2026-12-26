@@ -1,6 +1,7 @@
 "use client";
 
 import { DataTableToolbar } from "@/components/shared/data-table-toolbar";
+import { DateRangePicker } from "@/components/shared/date-range-picker";
 import { PortalLoadingState } from "@/components/shared/portal-loading-state";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { TablePagination } from "@/components/shared/table-pagination";
@@ -29,6 +30,8 @@ const AUDIT_ACTION_FILTERS = [
 
 export default function AuditLogPage() {
   const [actionFilter, setActionFilter] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [sortOrder, setSortOrder] = useState<SortOrder>("desc");
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -37,6 +40,8 @@ export default function AuditLogPage() {
     page,
     pageSize: TABLE_CONFIG.DEFAULT_PAGE_SIZE,
     action: actionFilter || undefined,
+    dateFrom: dateFrom || undefined,
+    dateTo: dateTo || undefined,
     search: searchQuery.trim() || undefined,
     sort: sortOrder,
   });
@@ -55,7 +60,7 @@ export default function AuditLogPage() {
       {isLoading ? (
         <PortalLoadingState variant="register" label="Loading audit trail..." />
       ) : (
-        <div className="overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest shadow-card">
+        <div className="rounded-lg border border-outline-variant bg-surface-container-lowest shadow-card">
           <DataTableToolbar
             sortOrder={sortOrder}
             onToggleSort={() => setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"))}
@@ -77,12 +82,25 @@ export default function AuditLogPage() {
                 options: [...AUDIT_ACTION_FILTERS],
               },
             ]}
+            extraControls={
+              <DateRangePicker
+                from={dateFrom}
+                to={dateTo}
+                onApply={(nextFrom, nextTo) => {
+                  setDateFrom(nextFrom);
+                  setDateTo(nextTo);
+                  setPage(1);
+                }}
+              />
+            }
             onRefresh={async () => {
               await refetch();
             }}
             onReset={() => {
               setSearchQuery("");
               setActionFilter("");
+              setDateFrom("");
+              setDateTo("");
               setSortOrder("desc");
               setPage(1);
             }}

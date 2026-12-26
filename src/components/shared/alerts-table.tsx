@@ -1,12 +1,14 @@
 "use client";
 
 import { DataTableToolbar } from "@/components/shared/data-table-toolbar";
+import { DateRangePicker } from "@/components/shared/date-range-picker";
 import { PortalLoadingState } from "@/components/shared/portal-loading-state";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { TablePagination } from "@/components/shared/table-pagination";
 import { ALERT_STATUS_OPTIONS, TABLE_CONFIG } from "@/constants";
 import type { AlertsTableProps, SortOrder } from "@/types";
 import { formatCurrency } from "@/utils/currency";
+import { isWithinWatDateRange } from "@/utils/date";
 import { truncateWithEllipsis } from "@/utils/text";
 import { CheckCircle2, Eye } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -27,6 +29,8 @@ export function AlertsTable({
   const [sortOrder, setSortOrder] = useState<SortOrder>("desc");
   const [searchQuery, setSearchQuery] = useState("");
   const [accountStatusFilter, setAccountStatusFilter] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [page, setPage] = useState(1);
 
   const filteredAndSorted = useMemo(() => {
@@ -34,6 +38,7 @@ export function AlertsTable({
     const filtered = alerts.filter((a) => {
       if (accountStatusFilter === "DELETED" && !a.accountIsDeleted) return false;
       if (accountStatusFilter === "ACTIVE" && a.accountIsDeleted) return false;
+      if (!isWithinWatDateRange(a.triggeredAtUtc, dateFrom, dateTo)) return false;
       if (!q) return true;
       return (
         a.message.toLowerCase().includes(q) ||
@@ -46,7 +51,7 @@ export function AlertsTable({
       return [...filtered].reverse();
     }
     return filtered;
-  }, [alerts, searchQuery, accountStatusFilter, sortOrder]);
+  }, [alerts, searchQuery, accountStatusFilter, dateFrom, dateTo, sortOrder]);
 
   const totalPages = Math.max(
     1,
@@ -63,7 +68,7 @@ export function AlertsTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest shadow-card">
+    <div className="rounded-lg border border-outline-variant bg-surface-container-lowest shadow-card">
       <DataTableToolbar
         sortOrder={sortOrder}
         onToggleSort={() => setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"))}
@@ -116,12 +121,25 @@ export function AlertsTable({
             ],
           },
         ]}
+        extraControls={
+          <DateRangePicker
+            from={dateFrom}
+            to={dateTo}
+            onApply={(nextFrom, nextTo) => {
+              setDateFrom(nextFrom);
+              setDateTo(nextTo);
+              setPage(1);
+            }}
+          />
+        }
         onRefresh={onRefresh}
         onReset={() => {
           setSearchQuery("");
           onStatusChange("OPEN");
           onRuleChange("");
           setAccountStatusFilter("");
+          setDateFrom("");
+          setDateTo("");
           setSortOrder("desc");
           setPage(1);
         }}
@@ -177,6 +195,12 @@ export function AlertsTable({
                     {formatCurrency(alert.thresholdValue)}
                   </strong>
                 </p>
+                {alert.operatorNote ? (
+                  <p className="text-xs text-on-surface bg-surface-container-low border border-outline-variant rounded-md px-2.5 py-1.5">
+                    <span className="font-semibold text-on-surface-variant">Observation: </span>
+                    {alert.operatorNote}
+                  </p>
+                ) : null}
               </div>
 
               <div className="flex flex-wrap items-center gap-2 shrink-0">

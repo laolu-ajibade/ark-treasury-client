@@ -7,6 +7,7 @@ import {
 } from "@/services/api/intelligence.service";
 import {
   acknowledgeAlert,
+  bulkDismissExceptions,
   createAccount,
   deleteAccount,
   dismissException,
@@ -127,17 +128,23 @@ export function useAllTransactions(params?: {
   pageSize?: number;
   direction?: string;
   accountStatus?: string;
+  dateFrom?: string;
+  dateTo?: string;
   search?: string;
   sort?: "asc" | "desc";
 }) {
   return useQuery({
-    queryKey: QUERY_KEYS.ALL_TRANSACTIONS(
-      params?.page,
-      params?.search,
-      params?.direction,
-      params?.accountStatus,
-      params?.sort,
-    ),
+    queryKey: [
+      ...QUERY_KEYS.ALL_TRANSACTIONS(
+        params?.page,
+        params?.search,
+        params?.direction,
+        params?.accountStatus,
+        params?.sort,
+      ),
+      params?.dateFrom ?? "",
+      params?.dateTo ?? "",
+    ],
     queryFn: () => fetchAllTransactions(params),
     placeholderData: keepPreviousData,
   });
@@ -147,11 +154,17 @@ export function useAuditLogs(params?: {
   page?: number;
   pageSize?: number;
   action?: string;
+  dateFrom?: string;
+  dateTo?: string;
   search?: string;
   sort?: "asc" | "desc";
 }) {
   return useQuery({
-    queryKey: QUERY_KEYS.AUDIT(params?.page, params?.action, params?.search, params?.sort),
+    queryKey: [
+      ...QUERY_KEYS.AUDIT(params?.page, params?.action, params?.search, params?.sort),
+      params?.dateFrom ?? "",
+      params?.dateTo ?? "",
+    ],
     queryFn: () => fetchAuditLogs(params),
     staleTime: CACHE_STALE_MS.REALTIME_FEED,
     placeholderData: keepPreviousData,
@@ -178,6 +191,19 @@ export function useDismissException() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, note }: { id: string; note?: string }) => dismissException(id, note),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["exceptions"] });
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.PORTFOLIO });
+      qc.invalidateQueries({ queryKey: ["audit"] });
+    },
+  });
+}
+
+export function useBulkDismissExceptions() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ ids, note }: { ids: string[]; note?: string }) =>
+      bulkDismissExceptions(ids, note),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["exceptions"] });
       qc.invalidateQueries({ queryKey: QUERY_KEYS.PORTFOLIO });

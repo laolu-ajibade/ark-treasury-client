@@ -292,7 +292,8 @@ export default function AccountsPage() {
           <h2 className="text-base font-semibold text-on-surface">
             Update thresholds:{" "}
             <span className="text-primary">
-              {editing.entityName} ({editing.accountMask})
+              {editing.entityName}{" "}
+              <span className="font-mono font-bold text-lime-600">{editing.accountMask}</span>
             </span>
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -392,7 +393,7 @@ export default function AccountsPage() {
                       <p className="font-semibold text-on-surface">{acc.entityName}</p>
                       <p className="font-bold text-lime-600">{acc.bankName}</p>
                     </td>
-                    <td className="px-4 py-3.5 font-mono font-bold text-primary">
+                    <td className="px-4 py-3.5 font-mono font-bold text-lime-600">
                       {acc.accountMask}
                     </td>
                     <td className="px-4 py-3.5 text-right tabular-nums font-semibold">
@@ -461,7 +462,8 @@ export default function AccountsPage() {
               <h2 id="delete-account-title" className="text-base font-semibold text-on-surface">
                 Delete{" "}
                 <span className="text-error">
-                  {deleting.entityName} ({deleting.accountMask})
+                  {deleting.entityName}{" "}
+                  <span className="font-mono font-bold text-lime-600">{deleting.accountMask}</span>
                 </span>
                 ?
               </h2>
