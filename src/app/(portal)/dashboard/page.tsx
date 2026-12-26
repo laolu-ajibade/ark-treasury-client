@@ -199,10 +199,10 @@ export default function DashboardOverviewPage() {
           {(data?.accounts ?? []).slice(0, 2).map((account) => (
             <div
               key={account.id}
-              className="bg-surface-container-lowest border border-outline-variant rounded-[16px] p-6 space-y-5"
+              className="min-w-0 bg-surface-container-lowest border border-outline-variant rounded-[16px] p-4 sm:p-6 space-y-5"
             >
-              <div className="flex items-start justify-between gap-4">
-                <div>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
                   <h3 className="text-base font-semibold text-on-surface">{account.entityName}</h3>
                   <p className="text-xs text-on-surface-variant font-mono mt-0.5">
                     {account.bankName} ·{" "}
@@ -220,16 +220,16 @@ export default function DashboardOverviewPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                <div className="min-w-0">
                   <p className="text-xs text-on-surface-variant">Estimated balance</p>
-                  <p className="text-xl font-bold tabular-nums text-on-surface mt-1">
+                  <p className="text-lg sm:text-xl font-bold tabular-nums text-on-surface mt-1 break-words">
                     {formatCurrency(account.estimatedBalance)}
                   </p>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-xs text-on-surface-variant">Bank-reported balance</p>
-                  <p className="text-xl font-bold tabular-nums text-on-surface mt-1">
+                  <p className="text-lg sm:text-xl font-bold tabular-nums text-on-surface mt-1 break-words">
                     {account.bankReportedBalance !== null
                       ? formatCurrency(account.bankReportedBalance)
                       : "—"}
@@ -237,16 +237,16 @@ export default function DashboardOverviewPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3 pt-4 border-t border-outline-variant text-xs">
-                <div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-outline-variant text-xs">
+                <div className="min-w-0">
                   <p className="text-on-surface-variant">Opening</p>
-                  <p className="font-semibold tabular-nums text-on-surface mt-0.5">
+                  <p className="font-semibold tabular-nums text-on-surface mt-0.5 break-words">
                     {formatCurrency(account.openingBalance)}
                   </p>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-on-surface-variant">Floor</p>
-                  <p className="font-semibold tabular-nums text-on-surface mt-0.5">
+                  <p className="font-semibold tabular-nums text-on-surface mt-0.5 break-words">
                     {formatCurrency(account.liquidityFloor)}
                   </p>
                 </div>
@@ -344,7 +344,7 @@ export default function DashboardOverviewPage() {
                     href={ROUTES.QUARANTINE}
                     className={`group min-w-0 p-4 sm:p-5 flex flex-col justify-between gap-2 hover:bg-surface-container-low/70 transition-colors focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-primary ${
                       !isLast ? "border-b border-outline-variant lg:border-b-0 lg:border-r" : ""
-                    } ${idx % 2 === 0 ? "sm:border-r" : ""}`}
+                    } ${idx % 2 === 0 ? "sm:max-lg:border-r" : ""}`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <span
@@ -449,7 +449,7 @@ export default function DashboardOverviewPage() {
                           -{formatCurrency(day.outflows)}
                         </span>
                         <span
-                          className={`font-semibold min-w-[110px] text-right ${
+                          className={`font-semibold md:min-w-[110px] md:text-right ${
                             day.netCashFlow >= 0 ? "text-on-surface" : "text-error"
                           }`}
                         >
