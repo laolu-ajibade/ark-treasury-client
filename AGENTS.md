@@ -59,17 +59,17 @@ AFTER EVERY CODE CHANGE, WITHOUT EXCEPTION, YOU MUST:
 - **SERVICE/REPOSITORY ABSTRACTION:**
   UI components must never perform direct `fetch` calls or `localStorage` updates inline; always delegate through `src/services/api/*.service.ts` and manage server state in `src/hooks/*.ts` via **TanStack React Query** (`QueryProvider` in `src/components/shared/query-provider.tsx`, `QUERY_KEYS` in `src/constants/index.ts`).
 
-- **EMAIL EXPORT UPLOADS (`.mbox` & `.csv` — STRICT `File` ONLY, NO LOCAL BLOBS):**
-  All ingestion uploads (`transaction_alerts.mbox`, `transaction_alerts_raw.csv`, or incremental exports) must upload browser `File` objects via `FormData` to `POST /api/ingest`.
+- **EMAIL & STATEMENT UPLOADS (`.mbox`, `.csv`, & SCREENSHOTS — STRICT `File` ONLY, NO LOCAL BLOBS):**
+  All ingestion uploads (`transaction_alerts.mbox`, `transaction_alerts_raw.csv`, structured bank statement `.csv`s, or `.png`/`.jpg`/`.webp` screenshots) must upload browser `File` objects via `FormData` to `POST /api/v1/ingestion`.
   - **Strict `File` Signatures:** Ingestion service upload methods must strictly accept browser `File` objects only.
   - **Zero Local `blob:` URLs in State or Payloads:** NEVER assign `URL.createObjectURL(file)` to state that gets submitted to the API or persisted.
-  - **Upload State Guarding:** Validate extension (`.mbox` / `.csv`) and file size client-side, disable submit/upload buttons, and show loading state while uploads are in flight to prevent double-submission.
+  - **Upload State Guarding:** Validate extension (`.mbox`, `.csv`, `.png`, `.jpg`, `.jpeg`, `.webp`) and file size (`10 MB`) client-side, disable submit/upload buttons, and show loading state while uploads are in flight to prevent double-submission.
 
 - **ARK TREASURY DOMAIN & DATA INTEGRITY RULES:**
   - **Estimated vs. Bank-Reported Balances:** Always display `Estimated Balance` (computed from opening balance + verified transactions) and `Bank-Reported Balance` (from email alerts) as distinct fields, with any reconciliation variance clearly surfaced.
   - **Supplied Test Inputs:** Account registry records (`Alpha Commodities / Bank A *1234`, `Horizon Trading / Bank B *5678`), opening balances (`21 Dec 2026 00:00 WAT`), liquidity floors, and large outgoing thresholds are user/test-configured inputs—never AI-inferred.
   - **Quarantine Isolation:** Never render quarantined exceptions (`DUPLICATE_OR_RESEND`, `FAILED_ATTEMPT`, `INCOMPLETE_OR_UNREADABLE`, `UNMAPPED_ACCOUNT`, `NON_TRANSACTION_NOTICE`) as posted ledger balances.
-  - **Traceability:** Every verified transaction row and AI Copilot citation must support inspecting the underlying `RawEmail` (headers + `text/plain` / sanitized `text/html`).
+  - **Traceability:** Every verified transaction row and **Noah** (`/copilot`) citation must support inspecting the underlying `RawEmail` (headers + `text/plain` / sanitized `text/html`).
 
 - **RESPONSIVE DESIGN:**
   Design layouts to be responsive across Mobile (`320px+`), Tablet (`768px+`), and Desktop (`1024px+`) breakpoints using Tailwind utilities (`sm:`, `md:`, `lg:`).

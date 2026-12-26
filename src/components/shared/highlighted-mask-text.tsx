@@ -1,9 +1,7 @@
+import type { HighlightedMaskTextProps } from "@/types";
+
 const MASK_SPLIT_REGEX = /(\*{1,6}\d{4})/g;
 const MASK_MATCH_REGEX = /^\*{1,6}\d{4}$/;
-
-interface HighlightedMaskTextProps {
-  text: string;
-}
 
 /**
  * Highlights standalone account mask tokens (e.g. *1234, **5678) in bold lemon green.

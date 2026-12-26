@@ -1,13 +1,8 @@
 "use client";
 
+import type { DateRangePickerProps } from "@/types";
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-
-interface DateRangePickerProps {
-  from: string;
-  to: string;
-  onApply: (from: string, to: string) => void;
-}
 
 interface DatePreset {
   id: string;

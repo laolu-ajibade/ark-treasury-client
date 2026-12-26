@@ -1,8 +1,4 @@
-interface NoahMascotProps {
-  size?: "sm" | "md" | "lg";
-  variant?: "idle" | "thinking";
-  className?: string;
-}
+import type { NoahMascotProps } from "@/types";
 
 const SIZE_CLASSES: Record<"sm" | "md" | "lg", string> = {
   sm: "w-5 h-5",

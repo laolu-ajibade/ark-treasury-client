@@ -156,3 +156,19 @@ export interface BlogPost {
   imageUrl?: string;
   paragraphs: readonly string[];
 }
+
+export interface HighlightedMaskTextProps {
+  text: string;
+}
+
+export interface DateRangePickerProps {
+  from: string;
+  to: string;
+  onApply: (from: string, to: string) => void;
+}
+
+export interface NoahMascotProps {
+  size?: "sm" | "lg" | "md";
+  variant?: "idle" | "thinking";
+  className?: string;
+}
