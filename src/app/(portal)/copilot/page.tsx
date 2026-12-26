@@ -398,7 +398,7 @@ function CopilotContent() {
                             <button
                               type="button"
                               onClick={() => setInspectTxId(anomaly.transactionId)}
-                              className="font-mono font-semibold text-primary hover:underline cursor-pointer text-left"
+                              className="font-mono font-semibold text-primary hover:text-primary-container transition-colors cursor-pointer text-left"
                             >
                               {anomaly.reference} ({anomaly.ratio}x avg)
                             </button>
@@ -436,7 +436,7 @@ function CopilotContent() {
                               <button
                                 type="button"
                                 onClick={() => setInspectTxId(loan.transactionId)}
-                                className="font-mono font-semibold text-primary hover:underline cursor-pointer text-left truncate"
+                                className="font-mono font-semibold text-primary hover:text-primary-container transition-colors cursor-pointer text-left truncate"
                               >
                                 {loan.reference} · {loan.counterparty}
                               </button>
@@ -476,7 +476,7 @@ function CopilotContent() {
                 type="button"
                 onClick={() => setTurns([])}
                 disabled={askMutation.isPending}
-                className="text-xs font-semibold text-primary hover:underline cursor-pointer disabled:opacity-50"
+                className="text-xs font-semibold text-primary hover:text-primary-container transition-colors cursor-pointer disabled:opacity-50"
               >
                 New chat
               </button>
@@ -520,7 +520,7 @@ function CopilotContent() {
                   <button
                     type="button"
                     onClick={() => setPromptSetIndex((prev) => prev + 1)}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-container transition-colors cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>More ideas</span>

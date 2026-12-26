@@ -98,13 +98,13 @@ export default function LandingPage() {
             </p>
           </div>
           <div className="flex items-center gap-6 text-sm">
-            <Link href={ROUTES.BLOG} className="hover:underline">
+            <Link href={ROUTES.BLOG} className="hover:opacity-80 transition-opacity">
               Blog
             </Link>
-            <Link href={ROUTES.LOGIN} className="hover:underline">
+            <Link href={ROUTES.LOGIN} className="hover:opacity-80 transition-opacity">
               Login
             </Link>
-            <Link href={ROUTES.SIGNUP} className="hover:underline">
+            <Link href={ROUTES.SIGNUP} className="hover:opacity-80 transition-opacity">
               Create account
             </Link>
           </div>

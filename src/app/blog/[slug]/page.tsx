@@ -61,7 +61,7 @@ export default async function BlogPostPage({
             <Link href={`${ROUTES.LANDING}#intelligence`} className="hover:opacity-80">
               Intelligence
             </Link>
-            <Link href={ROUTES.BLOG} className="underline underline-offset-4">
+            <Link href={ROUTES.BLOG} className="font-semibold">
               Blog
             </Link>
           </nav>
@@ -74,7 +74,7 @@ export default async function BlogPostPage({
       <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
         <Link
           href={ROUTES.BLOG}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-container transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to all posts</span>
@@ -130,13 +130,13 @@ export default async function BlogPostPage({
             </p>
           </div>
           <div className="flex items-center gap-6 text-sm">
-            <Link href={ROUTES.BLOG} className="hover:underline">
+            <Link href={ROUTES.BLOG} className="hover:opacity-80 transition-opacity">
               Blog
             </Link>
-            <Link href={ROUTES.LOGIN} className="hover:underline">
+            <Link href={ROUTES.LOGIN} className="hover:opacity-80 transition-opacity">
               Login
             </Link>
-            <Link href={ROUTES.SIGNUP} className="hover:underline">
+            <Link href={ROUTES.SIGNUP} className="hover:opacity-80 transition-opacity">
               Create account
             </Link>
           </div>

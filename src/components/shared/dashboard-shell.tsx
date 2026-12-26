@@ -494,7 +494,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
                 <Link
                   href={ROUTES.BLOG}
                   onClick={() => setHelpModalOpen(false)}
-                  className="text-xs font-semibold text-primary hover:underline"
+                  className="text-xs font-semibold text-primary hover:text-primary-container transition-colors"
                 >
                   View all posts
                 </Link>
@@ -506,7 +506,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
                     <Link
                       href={`${ROUTES.BLOG}/${post.slug}`}
                       onClick={() => setHelpModalOpen(false)}
-                      className="font-semibold text-primary hover:underline"
+                      className="font-semibold text-primary hover:text-primary-container transition-colors"
                     >
                       {post.title}
                     </Link>

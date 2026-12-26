@@ -72,7 +72,7 @@ export default function DashboardOverviewPage() {
               </p>
               <Link
                 href={ROUTES.TRANSACTIONS}
-                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:text-primary-container transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded"
               >
                 <span>Ledger</span>
                 <ArrowRight className="w-3 h-3" aria-hidden="true" />
@@ -189,7 +189,7 @@ export default function DashboardOverviewPage() {
           <h2 className="text-lg font-semibold text-on-surface">Monitored accounts</h2>
           <Link
             href={ROUTES.ACCOUNTS}
-            className="text-sm font-semibold text-primary hover:underline"
+            className="text-sm font-semibold text-primary hover:text-primary-container transition-colors"
           >
             View all
           </Link>
@@ -268,7 +268,7 @@ export default function DashboardOverviewPage() {
                 </span>
                 <Link
                   href={`${ROUTES.ACCOUNTS}/${account.id}`}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-container transition-colors"
                 >
                   <span>Inspect ledger</span>
                   <ArrowRight className="w-4 h-4" />
@@ -295,7 +295,7 @@ export default function DashboardOverviewPage() {
           </div>
           <Link
             href={ROUTES.QUARANTINE}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-container transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded"
           >
             <span>Open queue</span>
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

@@ -115,7 +115,10 @@ export default function LoginPage() {
 
           <p className="text-center text-sm text-on-surface-variant">
             New to Ark Treasury?{" "}
-            <Link href={ROUTES.SIGNUP} className="font-semibold text-primary hover:underline">
+            <Link
+              href={ROUTES.SIGNUP}
+              className="font-semibold text-primary hover:text-primary-container transition-colors"
+            >
               Create an account
             </Link>
           </p>

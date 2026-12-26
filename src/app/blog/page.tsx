@@ -38,7 +38,7 @@ export default function BlogPage() {
             <Link href={`${ROUTES.LANDING}#intelligence`} className="hover:opacity-80">
               Intelligence
             </Link>
-            <Link href={ROUTES.BLOG} className="underline underline-offset-4">
+            <Link href={ROUTES.BLOG} className="font-semibold">
               Blog
             </Link>
           </nav>
@@ -152,13 +152,13 @@ export default function BlogPage() {
             </p>
           </div>
           <div className="flex items-center gap-6 text-sm">
-            <Link href={ROUTES.BLOG} className="hover:underline">
+            <Link href={ROUTES.BLOG} className="hover:opacity-80 transition-opacity">
               Blog
             </Link>
-            <Link href={ROUTES.LOGIN} className="hover:underline">
+            <Link href={ROUTES.LOGIN} className="hover:opacity-80 transition-opacity">
               Login
             </Link>
-            <Link href={ROUTES.SIGNUP} className="hover:underline">
+            <Link href={ROUTES.SIGNUP} className="hover:opacity-80 transition-opacity">
               Create account
             </Link>
           </div>

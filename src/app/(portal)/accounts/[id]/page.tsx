@@ -25,7 +25,7 @@ export default function AccountLedgerPage() {
         <div className="space-y-1">
           <Link
             href={ROUTES.ACCOUNTS}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-container transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to accounts</span>

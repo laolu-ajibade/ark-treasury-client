@@ -238,7 +238,7 @@ export default function QuarantinePage() {
                       transaction, dismiss it and re-upload a complete export or screenshot in{" "}
                       <Link
                         href={ROUTES.INGESTION}
-                        className="font-semibold text-primary hover:underline"
+                        className="font-semibold text-primary hover:text-primary-container transition-colors"
                       >
                         Email Ingestion
                       </Link>

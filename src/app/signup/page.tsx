@@ -364,7 +364,7 @@ export default function SignupPage() {
                   type="button"
                   disabled={isResending}
                   onClick={handleResendOtp}
-                  className="font-semibold text-primary hover:underline cursor-pointer disabled:opacity-50"
+                  className="font-semibold text-primary hover:text-primary-container transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {isResending ? "Resending..." : "Resend code"}
                 </button>
@@ -374,7 +374,10 @@ export default function SignupPage() {
 
           <p className="text-center text-sm text-on-surface-variant">
             Already have an account?{" "}
-            <Link href={ROUTES.LOGIN} className="font-semibold text-primary hover:underline">
+            <Link
+              href={ROUTES.LOGIN}
+              className="font-semibold text-primary hover:text-primary-container transition-colors"
+            >
               Sign in
             </Link>
           </p>
