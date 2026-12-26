@@ -1,6 +1,7 @@
 "use client";
 
 import { ArkLogo } from "@/components/shared/ark-logo";
+import { NoahMascot } from "@/components/shared/noah-mascot";
 import { PortalLoadingState } from "@/components/shared/portal-loading-state";
 import { ROUTES } from "@/constants";
 import { BLOG_POSTS } from "@/constants/blog";
@@ -20,7 +21,6 @@ import {
   LogOut,
   Menu,
   Settings,
-  Sparkles,
   UploadCloud,
   X,
 } from "lucide-react";
@@ -28,13 +28,17 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+function NoahNavIcon({ className }: { className?: string }) {
+  return <NoahMascot size="sm" className={className} />;
+}
+
 const NAV_ITEMS = [
   { href: ROUTES.DASHBOARD, label: "Overview", icon: LayoutDashboard },
   { href: ROUTES.TRANSACTIONS, label: "Ledgers & Accounts", icon: Building2 },
   { href: ROUTES.INGESTION, label: "Email Ingestion", icon: UploadCloud },
   { href: ROUTES.QUARANTINE, label: "Quarantine Queue", icon: FileWarning },
   { href: ROUTES.ALERTS, label: "Risk Alerts", icon: AlertTriangle },
-  { href: ROUTES.COPILOT, label: "AI Intelligence", icon: Sparkles },
+  { href: ROUTES.COPILOT, label: "Noah", icon: NoahNavIcon },
   { href: ROUTES.AUDIT, label: "Audit Log", icon: ClipboardList },
 ] as const;
 
@@ -131,8 +135,8 @@ export function DashboardShell({ children }: DashboardShellProps) {
             <p className="font-semibold mb-1">Ark Treasury Quick Guide</p>
             <p className="text-inverse-on-surface/85">
               Upload bank alert exports (.mbox, .csv, or screenshots) to reconcile NGN balances in
-              WAT, quarantine bad emails, monitor risk alerts, and query AI Copilot. Click for
-              step-by-step instructions.
+              WAT, quarantine bad emails, monitor risk alerts, and ask Noah. Click for step-by-step
+              instructions.
             </p>
           </div>
 
@@ -167,6 +171,15 @@ export function DashboardShell({ children }: DashboardShellProps) {
             <Link href={ROUTES.DASHBOARD} className="lg:hidden shrink-0">
               <ArkLogo variant="primary" />
             </Link>
+
+            <Link
+              href={ROUTES.COPILOT}
+              aria-label="Ask Noah"
+              className="min-h-9 inline-flex items-center gap-2 text-sm font-bold text-primary hover:text-primary-container transition-colors shrink-0"
+            >
+              <NoahMascot size="sm" />
+              <span>Ask Noah</span>
+            </Link>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -180,14 +193,6 @@ export function DashboardShell({ children }: DashboardShellProps) {
                 <UploadCloud className="w-5 h-5" />
               </Link>
             ) : null}
-
-            <Link
-              href={ROUTES.COPILOT}
-              aria-label="Open AI Intelligence"
-              className="lg:hidden min-h-10 min-w-10 inline-flex items-center justify-center rounded-md text-primary hover:bg-surface-container-high transition-colors"
-            >
-              <Sparkles className="w-5 h-5" />
-            </Link>
 
             <div ref={profileMenuRef} className="relative">
               <button
@@ -407,11 +412,11 @@ export function DashboardShell({ children }: DashboardShellProps) {
               </li>
               <li className="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
                 <p className="font-semibold text-on-surface">
-                  4. Monitor Risk Alerts &amp; AI Intelligence
+                  4. Monitor Risk Alerts &amp; Ask Noah
                 </p>
                 <p className="text-on-surface-variant mt-0.5">
                   Acknowledge or resolve threshold alerts in <strong>Risk Alerts</strong>, and ask{" "}
-                  <strong>AI Intelligence</strong> questions backed by ledger citations.
+                  <strong>Noah</strong> questions backed by ledger citations.
                 </p>
               </li>
             </ol>

@@ -421,7 +421,7 @@ export function DateRangePicker({ from, to, onApply }: DateRangePickerProps) {
       </button>
 
       {open ? (
-        <div className="absolute left-0 sm:left-auto sm:right-0 top-11 z-50 w-[calc(100vw-2rem)] max-w-[680px] rounded-xl border border-outline-variant bg-surface-container-lowest shadow-lg overflow-hidden">
+        <div className="fixed inset-x-4 top-20 mx-auto md:mx-0 md:inset-x-auto md:absolute md:left-0 lg:left-auto lg:right-0 md:top-11 z-50 w-auto md:w-[680px] max-w-[calc(100vw-2rem)] max-h-[85vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-lg">
           <div className="flex flex-col sm:flex-row">
             {/* Presets sidebar */}
             <div className="sm:w-52 border-b sm:border-b-0 sm:border-r border-outline-variant p-3 space-y-3 max-h-60 sm:max-h-[360px] overflow-y-auto no-scrollbar">

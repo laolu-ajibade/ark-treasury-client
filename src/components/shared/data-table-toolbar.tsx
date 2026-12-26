@@ -50,9 +50,9 @@ export function DataTableToolbar({
   };
 
   return (
-    <div className="border-b border-outline-variant px-4 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
-      {/* Left + Center Controls on One Line */}
-      <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 flex-1 min-w-0">
+    <div className="border-b border-outline-variant px-4 py-3 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2">
+      {/* Left + Center Controls */}
+      <div className="flex flex-wrap xl:flex-nowrap items-center gap-2 flex-1 min-w-0">
         <button
           type="button"
           onClick={onToggleSort}
