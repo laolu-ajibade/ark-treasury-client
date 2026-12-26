@@ -133,7 +133,9 @@ export default function AccountsPage() {
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to ledgers</span>
           </Link>
-          <h1 className="text-2xl font-semibold text-on-surface">Account registry</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-on-surface">
+            Account Registry
+          </h1>
         </div>
         <button
           type="button"

@@ -6,7 +6,19 @@ import { useToast } from "@/components/shared/toast-provider";
 import { TABLE_CONFIG, UPLOAD_CONSTRAINTS } from "@/constants";
 import { useIngestionBatches, useUploadEmailExport } from "@/hooks/useTreasury";
 import { formatWatDateTime } from "@/utils/date";
-import { CheckCircle2, FileText, FileUp, Loader2, UploadCloud, X } from "lucide-react";
+import {
+  CheckCircle2,
+  FileSpreadsheet,
+  FileText,
+  FileUp,
+  FolderOpen,
+  HardDrive,
+  Image as ImageIcon,
+  Loader2,
+  Mail,
+  UploadCloud,
+  X,
+} from "lucide-react";
 import { type DragEvent, type FormEvent, useRef, useState } from "react";
 
 function formatFileSize(bytes: number): string {
@@ -97,12 +109,14 @@ export default function IngestionPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold text-on-surface">Email &amp; screenshot ingestion</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-on-surface">
+          Email &amp; Screenshot Ingestion
+        </h1>
       </div>
 
       <form
         onSubmit={handleUpload}
-        className="bg-surface-container-lowest border border-outline-variant rounded-[16px] overflow-hidden shadow-card"
+        className="bg-surface-container-lowest border border-outline-variant rounded-[12px] overflow-hidden"
       >
         <div className="p-5 sm:p-6">
           <input
@@ -144,7 +158,7 @@ export default function IngestionPage() {
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-on-surface-variant">
                       <span className="tabular-nums">{formatFileSize(selectedFile.size)}</span>
                       <span aria-hidden="true">•</span>
-                      <span className="inline-flex items-center gap-1 text-lime-600 font-medium">
+                      <span className="inline-flex items-center gap-1 text-success font-medium">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         Ready to ingest
                       </span>
@@ -173,40 +187,67 @@ export default function IngestionPage() {
                 </div>
               </div>
             ) : (
-              <div className="px-6 py-9 text-center space-y-4">
-                <div className="w-12 h-12 rounded-[12px] bg-secondary-container text-primary flex items-center justify-center mx-auto">
-                  <UploadCloud className="w-6 h-6" />
+              <div className="px-4 sm:px-6 py-9 sm:py-10 text-center space-y-5">
+                {/* Fan-out format cluster */}
+                <div
+                  className="flex items-center justify-center gap-2 sm:gap-2.5 pt-1"
+                  aria-hidden="true"
+                >
+                  <span className="hidden sm:inline-flex w-9 h-9 rounded-[10px] bg-surface-container-lowest border border-outline-variant text-on-surface-variant items-center justify-center -rotate-12 translate-y-1.5 shadow-xs">
+                    <Mail className="w-4 h-4" />
+                  </span>
+                  <span className="w-9 h-9 rounded-[10px] bg-surface-container-lowest border border-outline-variant text-on-surface-variant inline-flex items-center justify-center -rotate-6 translate-y-0.5 shadow-xs">
+                    <FolderOpen className="w-4 h-4" />
+                  </span>
+                  <span className="w-13 h-13 rounded-[14px] bg-primary text-on-primary ring-4 ring-primary/15 inline-flex items-center justify-center shadow-sm">
+                    <UploadCloud className="w-6 h-6" />
+                  </span>
+                  <span className="w-9 h-9 rounded-[10px] bg-surface-container-lowest border border-outline-variant text-success inline-flex items-center justify-center rotate-6 translate-y-0.5 shadow-xs">
+                    <FileSpreadsheet className="w-4 h-4" />
+                  </span>
+                  <span className="hidden sm:inline-flex w-9 h-9 rounded-[10px] bg-surface-container-lowest border border-outline-variant text-primary items-center justify-center rotate-12 translate-y-1.5 shadow-xs">
+                    <ImageIcon className="w-4 h-4" />
+                  </span>
                 </div>
 
-                <div className="space-y-1.5 max-w-md mx-auto">
-                  <p className="text-sm font-semibold text-on-surface">
+                <div className="space-y-1.5 max-w-lg mx-auto">
+                  <p className="text-base font-semibold text-on-surface">
                     {isDragging
                       ? "Drop file here to prepare upload"
                       : "Drag & drop your bank alert export"}
                   </p>
-                  <p className="text-xs text-on-surface-variant leading-relaxed">
+                  <p className="text-xs font-medium text-on-surface-variant">
+                    or click to browse from your computer
+                  </p>
+                  <p className="text-xs text-on-surface-variant leading-relaxed pt-1">
                     Plain-text/HTML email exports, structured bank statement CSVs, and alert
-                    screenshots normalized to WAT (UTC+01:00).
+                    screenshots normalized to WAT (UTC+01:00)
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-mono text-on-surface-variant">
-                  <span className="px-2 py-0.5 rounded bg-surface-container-lowest border border-outline-variant">
-                    .mbox
+                <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-mono text-on-surface-variant">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-surface-container-lowest border border-outline-variant">
+                    <Mail className="w-3.5 h-3.5 text-on-surface-variant" aria-hidden="true" />
+                    <span>.mbox</span>
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-surface-container-lowest border border-outline-variant">
-                    .csv
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-surface-container-lowest border border-outline-variant">
+                    <FileSpreadsheet className="w-3.5 h-3.5 text-success" aria-hidden="true" />
+                    <span>.csv</span>
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-surface-container-lowest border border-outline-variant">
-                    PNG / JPG / WebP
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-surface-container-lowest border border-outline-variant">
+                    <ImageIcon className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
+                    <span>PNG / JPG / WebP</span>
                   </span>
-                  <span className="px-2 py-0.5 text-on-surface-variant">Max 10 MB</span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-surface-container-lowest border border-outline-variant">
+                    <HardDrive className="w-3.5 h-3.5 text-on-surface-variant" aria-hidden="true" />
+                    <span>Max 10 MB</span>
+                  </span>
                 </div>
 
                 <div className="pt-1">
                   <label
                     htmlFor="export-file-input"
-                    className="min-h-11 inline-flex items-center gap-2 px-4 py-2 rounded-[10px] bg-surface-container-lowest border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container-high transition-colors cursor-pointer"
+                    className="min-h-11 inline-flex items-center gap-2 px-5 py-2.5 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-xs font-semibold transition-colors duration-150 ease-out cursor-pointer"
                   >
                     <FileUp className="w-4 h-4" />
                     <span>Choose file</span>

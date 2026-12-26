@@ -54,7 +54,9 @@ export default function RiskAlertsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-on-surface">Risk alert monitoring</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-on-surface">
+          Risk Alert Monitoring
+        </h1>
       </div>
 
       <AlertsTable

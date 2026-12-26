@@ -54,7 +54,7 @@ export default function AuditLogPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-on-surface">Audit log</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-on-surface">Audit Log</h1>
       </div>
 
       {isLoading ? (

@@ -48,7 +48,9 @@ export default function DashboardOverviewPage() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-on-surface">Portfolio &amp; liquidity</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-on-surface">
+            Portfolio &amp; Liquidity
+          </h1>
         </div>
         <Link
           href={ROUTES.INGESTION}

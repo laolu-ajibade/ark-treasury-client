@@ -112,7 +112,9 @@ export default function QuarantinePage() {
   return (
     <div className="space-y-6">
       <div className="flex items-baseline justify-between gap-4">
-        <h1 className="text-2xl font-semibold text-on-surface">Data quality quarantine queue</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-on-surface">
+          Data Quarantine Queue
+        </h1>
         {!isLoading ? (
           <span className="text-xs font-mono tabular-nums text-on-surface-variant">
             {itemList.length} {itemList.length === 1 ? "item" : "items"}
