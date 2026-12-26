@@ -23,7 +23,8 @@ import {
   Send,
   Wallet,
 } from "lucide-react";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { type FormEvent, Suspense, useEffect, useRef, useState } from "react";
 
 interface NoahPromptItem {
   title: string;
@@ -109,19 +110,27 @@ function formatCurrentTimeLabel(): string {
   return `Today ${hh}:${mm} WAT`;
 }
 
-export default function CopilotPage() {
+function CopilotContent() {
+  const searchParams = useSearchParams();
+  const expandedParam = searchParams.get("expanded") === "1";
   const { data: summary, isLoading } = useIntelligenceSummary();
   const askMutation = useAskIntelligence();
   const [question, setQuestion] = useState("");
   const [promptSetIndex, setPromptSetIndex] = useState(0);
   const [showCounterparties, setShowCounterparties] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(expandedParam);
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [inspectTxId, setInspectTxId] = useState<string | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
 
   const activePrompts = PROMPT_SETS[promptSetIndex % PROMPT_SETS.length];
+
+  useEffect(() => {
+    if (expandedParam) {
+      setIsExpanded(true);
+    }
+  }, [expandedParam]);
 
   useEffect(() => {
     if (turns.length > 0) {
@@ -270,9 +279,13 @@ export default function CopilotPage() {
         }`}
       >
         <div className="w-full flex items-center justify-between gap-2">
-          <span className="text-[11px] font-medium text-on-surface-variant">
-            {turns.length > 0 ? turns[0]?.timestamp : "Noah Chat"}
-          </span>
+          {turns.length > 0 ? (
+            <span className="text-[11px] font-medium text-on-surface-variant">
+              {turns[0]?.timestamp}
+            </span>
+          ) : (
+            <span className="text-xs font-bold text-primary">Noah Chat</span>
+          )}
           <div className="flex items-center gap-3">
             {turns.length > 0 ? (
               <button
@@ -385,8 +398,8 @@ export default function CopilotPage() {
 
                   {/* Noah reply (left) */}
                   <div className="flex items-end gap-2.5">
-                    <div className="w-8 h-8 rounded-full bg-surface-container-low border border-outline-variant flex items-center justify-center shrink-0">
-                      <NoahMascot size="sm" />
+                    <div className="w-9 h-9 rounded-full bg-surface-container-lowest border border-outline-variant flex items-center justify-center shrink-0">
+                      <NoahMascot size="md" variant={!turn.result ? "thinking" : "idle"} />
                     </div>
 
                     {!turn.result ? (
@@ -494,5 +507,13 @@ export default function CopilotPage() {
 
       <SourceEmailDrawer transactionId={inspectTxId} onClose={() => setInspectTxId(null)} />
     </div>
+  );
+}
+
+export default function CopilotPage() {
+  return (
+    <Suspense fallback={<PortalLoadingState variant="centered" label="Loading Noah..." />}>
+      <CopilotContent />
+    </Suspense>
   );
 }

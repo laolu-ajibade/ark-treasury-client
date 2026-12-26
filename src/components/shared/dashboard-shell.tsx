@@ -173,7 +173,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
             </Link>
 
             <Link
-              href={ROUTES.COPILOT}
+              href={`${ROUTES.COPILOT}?expanded=1`}
               aria-label="Ask Noah"
               className="min-h-9 inline-flex items-center gap-2 text-sm font-bold text-primary hover:text-primary-container transition-colors shrink-0"
             >
