@@ -88,7 +88,7 @@ export function WorkflowCarousel() {
             </h2>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex lg:hidden items-center gap-2 shrink-0">
             <button
               type="button"
               aria-label="Previous workflow"
@@ -111,22 +111,22 @@ export function WorkflowCarousel() {
         </div>
       </div>
 
-      {/* Horizontal Workflow Cards with minimal balanced side padding */}
-      <div className="w-full px-4 sm:px-6">
+      {/* Horizontal carousel on mobile/tablet; balanced 3-column grid on large screens */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div
           ref={scrollRef}
-          className="flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {WORKFLOW_ITEMS.map((item) => (
             <article
               key={item.tag}
-              className="snap-start shrink-0 w-[85vw] sm:w-[460px] lg:w-[520px] h-[360px] sm:h-[400px] rounded-[16px] overflow-hidden relative bg-on-background text-on-primary border border-outline-variant"
+              className="snap-start shrink-0 w-[85vw] sm:w-[460px] lg:w-auto h-[360px] sm:h-[400px] lg:h-[420px] rounded-[16px] overflow-hidden relative bg-on-background text-on-primary border border-outline-variant"
             >
               <Image
                 src={item.image}
                 alt={item.title}
                 fill
-                sizes="(min-width: 1024px) 520px, 85vw"
+                sizes="(min-width: 1024px) 380px, 85vw"
                 className="object-cover object-center"
               />
               <div className="absolute inset-0 bg-on-background/55" />

@@ -11,7 +11,20 @@ export default function LandingPage() {
     <div className="min-h-dvh flex flex-col bg-background text-on-background">
       {/* Top Hero Stage */}
       <div className="relative bg-hero-slate text-on-primary overflow-hidden">
-        <header className="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between gap-4">
+        {/* Mobile background portrait behind hero copy with dark scrim for text contrast */}
+        <div className="lg:hidden absolute inset-0 pointer-events-none" aria-hidden="true">
+          <Image
+            src={PUBLIC_IMAGES.HERO_LADY}
+            alt=""
+            fill
+            sizes="100vw"
+            priority
+            className="object-cover object-top"
+          />
+          <div className="absolute inset-0 bg-on-background/65" />
+        </div>
+
+        <header className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between gap-4">
           <Link href={ROUTES.LANDING}>
             <ArkLogo variant="inverse" />
           </Link>
@@ -37,12 +50,12 @@ export default function LandingPage() {
           <HeroActions />
         </header>
 
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-14 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <section className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-20 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-6">
             <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.08]">
               Treasury clarity built for real bank exports.
             </h1>
-            <p className="text-base text-on-primary/90 max-w-lg leading-relaxed">
+            <p className="text-base text-on-primary/95 max-w-lg leading-relaxed">
               Ingest unordered Nigerian bank alert emails (.mbox or .csv) or email screenshots
               (.png, .jpg, .webp), reconcile NGN running balances in WAT, quarantine bad data, and
               query verified cash flows with citations.
@@ -57,13 +70,13 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-6 flex justify-center lg:justify-end">
-            <div className="relative w-full max-w-md h-[460px] sm:h-[540px]">
+          <div className="hidden lg:flex lg:col-span-6 justify-end">
+            <div className="relative w-full max-w-md h-[540px]">
               <Image
                 src={PUBLIC_IMAGES.HERO_LADY}
                 alt="Finance executive reviewing Ark Treasury alerts"
                 fill
-                sizes="(min-width: 1024px) 448px, 100vw"
+                sizes="448px"
                 priority
                 className="object-contain object-bottom"
               />
@@ -77,7 +90,7 @@ export default function LandingPage() {
           viewBox="0 0 420 96"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="pointer-events-none absolute bottom-0 right-0 w-56 sm:w-80 lg:w-[420px] h-auto text-background"
+          className="pointer-events-none block absolute -bottom-px -right-px z-10 w-56 sm:w-80 lg:w-[420px] h-auto text-background"
         >
           <path d="M0 96H420V0H210C156 0 128 16 98 54C74 84 42 96 0 96Z" fill="currentColor" />
         </svg>

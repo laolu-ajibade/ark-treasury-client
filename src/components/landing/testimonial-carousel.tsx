@@ -109,7 +109,7 @@ export function TestimonialCarousel() {
             viewBox="0 0 360 84"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            className="pointer-events-none absolute bottom-0 right-0 w-48 sm:w-72 lg:w-[360px] h-auto text-background"
+            className="pointer-events-none block absolute -bottom-px -right-px w-48 sm:w-72 lg:w-[360px] h-auto text-background"
           >
             <path d="M0 84H360V0H185C138 0 114 14 86 48C64 74 38 84 0 84Z" fill="currentColor" />
           </svg>
