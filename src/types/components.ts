@@ -168,7 +168,7 @@ export interface DateRangePickerProps {
   onApply: (from: string, to: string) => void;
 }
 
-export interface FrancaMascotProps {
+export interface LumiMascotProps {
   size?: "sm" | "lg" | "md";
   variant?: "idle" | "thinking";
   className?: string;

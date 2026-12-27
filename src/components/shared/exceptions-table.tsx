@@ -245,7 +245,7 @@ export function ExceptionsTable({
                 <button
                   type="button"
                   onClick={() => onSelect(item)}
-                  className={`flex-1 min-w-0 text-left py-3 pr-4 cursor-pointer ${
+                  className={`flex-1 min-w-0 text-left py-3 pr-4 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/50 ${
                     onToggleSelect ? "pl-3" : "pl-4"
                   }`}
                 >

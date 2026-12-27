@@ -1,6 +1,6 @@
 "use client";
 
-import { FrancaMascot } from "@/components/shared/franca-mascot";
+import { LumiMascot } from "@/components/shared/lumi-mascot";
 import { MetricCard } from "@/components/shared/metric-card";
 import { PortalLoadingState } from "@/components/shared/portal-loading-state";
 import { SourceEmailDrawer } from "@/components/shared/source-email-drawer";
@@ -31,7 +31,7 @@ import {
 import { useSearchParams } from "next/navigation";
 import { type FormEvent, Suspense, useEffect, useRef, useState } from "react";
 
-interface FrancaPromptItem {
+interface LumiPromptItem {
   title: string;
   subtitle: string;
   prompt: string;
@@ -45,7 +45,7 @@ interface ChatTurn {
   result?: IntelligenceAnswer;
 }
 
-const PROMPT_SETS: ReadonlyArray<ReadonlyArray<FrancaPromptItem>> = [
+const PROMPT_SETS: ReadonlyArray<ReadonlyArray<LumiPromptItem>> = [
   [
     {
       title: "Why did Alpha Commodities drop below its liquidity floor?",
@@ -100,7 +100,7 @@ const PROMPT_SETS: ReadonlyArray<ReadonlyArray<FrancaPromptItem>> = [
   ],
 ];
 
-function PromptIcon({ type }: { type: FrancaPromptItem["icon"] }) {
+function PromptIcon({ type }: { type: LumiPromptItem["icon"] }) {
   if (type === "alert") return <AlertTriangle className="w-4 h-4" />;
   if (type === "chart") return <BarChart3 className="w-4 h-4" />;
   if (type === "wallet") return <Wallet className="w-4 h-4" />;
@@ -221,14 +221,14 @@ function CopilotContent() {
           </div>
 
           <div className="bg-surface-container-lowest border border-outline-variant rounded-[16px] overflow-hidden">
-            <div className="p-5 flex items-start justify-between gap-4">
+            <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
               <p className="text-sm text-on-surface leading-relaxed">{summary.narrativeSummary}</p>
               <button
                 type="button"
                 onClick={() => window.print()}
                 title="Export PDF report"
                 aria-label="Export PDF report"
-                className="print:hidden h-8 px-2.5 inline-flex items-center gap-1.5 rounded-md border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-xs font-semibold text-on-surface transition-colors cursor-pointer shrink-0"
+                className="print:hidden self-start h-8 px-2.5 inline-flex items-center gap-1.5 rounded-md border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-xs font-semibold text-on-surface transition-colors cursor-pointer shrink-0"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>Export PDF</span>
@@ -456,7 +456,7 @@ function CopilotContent() {
         </>
       ) : null}
 
-      {/* Franca Chat Workspace */}
+      {/* Lumi Chat Workspace */}
       <section
         className={`bg-surface-container-lowest border border-outline-variant rounded-[16px] p-5 sm:p-8 flex flex-col gap-6 print:hidden ${
           isExpanded ? "min-h-[calc(100vh-9rem)]" : ""
@@ -468,7 +468,7 @@ function CopilotContent() {
               {turns[0]?.timestamp}
             </span>
           ) : (
-            <span className="text-xs font-bold text-primary">Franca Chat</span>
+            <span className="text-xs font-bold text-primary">Lumi Chat</span>
           )}
           <div className="flex items-center gap-3">
             {turns.length > 0 ? (
@@ -502,7 +502,7 @@ function CopilotContent() {
             <>
               <div className="text-center space-y-2.5 pt-2">
                 <div className="flex justify-center">
-                  <FrancaMascot size="lg" />
+                  <LumiMascot size="lg" />
                 </div>
                 <h2 className="text-xl font-semibold text-on-surface">
                   What do you want to know about your treasury?
@@ -580,10 +580,10 @@ function CopilotContent() {
                     </div>
                   </div>
 
-                  {/* Franca reply (left) */}
+                  {/* Lumi reply (left) */}
                   <div className="flex items-end gap-2.5">
                     <div className="w-9 h-9 rounded-full bg-surface-container-lowest border border-outline-variant flex items-center justify-center shrink-0">
-                      <FrancaMascot size="md" variant={!turn.result ? "thinking" : "idle"} />
+                      <LumiMascot size="md" variant={!turn.result ? "thinking" : "idle"} />
                     </div>
 
                     {!turn.result ? (
@@ -664,13 +664,13 @@ function CopilotContent() {
             className="rounded-full border border-outline-variant bg-surface-container-lowest pl-5 pr-2 py-1.5 flex items-center gap-2 shadow-card focus-within:border-primary transition-colors"
           >
             <label htmlFor="copilot-input" className="sr-only">
-              Ask Franca
+              Ask Lumi
             </label>
             <input
               id="copilot-input"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder="Ask Franca..."
+              placeholder="Ask Lumi..."
               className="flex-1 min-w-0 bg-transparent text-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none"
             />
             <button
@@ -696,7 +696,7 @@ function CopilotContent() {
 
 export default function CopilotPage() {
   return (
-    <Suspense fallback={<PortalLoadingState variant="centered" label="Loading Franca..." />}>
+    <Suspense fallback={<PortalLoadingState variant="centered" label="Loading Lumi..." />}>
       <CopilotContent />
     </Suspense>
   );

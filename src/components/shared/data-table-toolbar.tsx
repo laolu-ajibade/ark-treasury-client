@@ -52,7 +52,7 @@ export function DataTableToolbar({
   return (
     <div className="border-b border-outline-variant px-3 sm:px-4 py-3 flex flex-wrap xl:flex-nowrap items-center gap-2">
       {/* Sort + Search */}
-      <div className="flex items-center gap-2 flex-1 min-w-[180px] sm:max-w-xs order-1">
+      <div className="flex items-center gap-2 flex-1 min-w-[180px] sm:max-w-[260px] xl:max-w-xs order-1">
         <button
           type="button"
           onClick={onToggleSort}
@@ -84,7 +84,7 @@ export function DataTableToolbar({
 
       {/* Filters + Extra Controls */}
       {filters.length > 0 || extraControls ? (
-        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:flex-1 order-3 sm:order-2">
+        <div className="flex flex-wrap xl:flex-nowrap items-center gap-2 w-full sm:w-auto sm:flex-1 order-3 sm:order-2">
           {filters.map((filter) => (
             <div
               key={filter.id}
