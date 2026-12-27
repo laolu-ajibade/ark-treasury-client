@@ -3,6 +3,7 @@ import { TestimonialCarousel } from "@/components/landing/testimonial-carousel";
 import { WorkflowCarousel } from "@/components/landing/workflow-carousel";
 import { ArkLogo } from "@/components/shared/ark-logo";
 import { PUBLIC_IMAGES, ROUTES } from "@/constants";
+import { AlertTriangle, CheckCircle2, FileUp, TrendingUp } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -50,8 +51,8 @@ export default function LandingPage() {
           <HeroActions />
         </header>
 
-        <section className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-20 lg:pt-10 lg:pb-0 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 space-y-6 lg:pb-16">
+        <section className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-20 lg:pt-8 lg:pb-0 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-5 space-y-6 lg:pb-12">
             <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.08]">
               Treasury clarity built for real bank exports.
             </h1>
@@ -70,20 +71,22 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="hidden lg:flex lg:col-span-6 justify-end items-end">
-            <div className="relative w-full max-w-xl h-[520px] xl:h-[560px]">
-              {/* Grounded product UI card: Verified NGN balances */}
-              <div className="absolute top-8 left-0 z-20 w-[264px] rounded-[12px] bg-surface-container-lowest text-on-surface border border-outline-variant p-4 shadow-elevated space-y-3">
+          <div className="hidden lg:flex lg:col-span-7 justify-end items-end">
+            <div className="relative w-full h-[500px] xl:h-[520px]">
+              {/* Top-left card: Opening Balances */}
+              <div className="absolute top-4 left-0 z-20 w-[228px] xl:w-[248px] rounded-[12px] bg-surface-container-lowest text-on-surface border border-outline-variant p-3.5 shadow-elevated space-y-2.5">
                 <div className="flex items-center justify-between gap-2 pb-2 border-b border-outline-variant">
                   <span className="text-xs font-semibold text-on-surface">Opening Balances</span>
-                  <span className="text-[11px] font-mono text-on-surface-variant">WAT</span>
+                  <span className="px-2 py-0.5 rounded-[6px] bg-surface-container-low text-[11px] font-mono font-medium text-on-surface-variant">
+                    WAT
+                  </span>
                 </div>
                 <div className="space-y-2.5 text-xs">
                   <div className="flex items-baseline justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-semibold text-on-surface truncate">Alpha Commodities</p>
-                      <p className="text-[11px] font-mono text-on-surface-variant">
-                        Bank A · *1234
+                      <p className="text-[10px] font-mono text-on-surface-variant truncate">
+                        Wema Bank · ***1234
                       </p>
                     </div>
                     <span className="font-bold tabular-nums text-on-surface shrink-0">
@@ -93,8 +96,8 @@ export default function LandingPage() {
                   <div className="flex items-baseline justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-semibold text-on-surface truncate">Horizon Trading</p>
-                      <p className="text-[11px] font-mono text-on-surface-variant">
-                        Bank B · *5678
+                      <p className="text-[10px] font-mono text-on-surface-variant truncate">
+                        Stanbic Bank · **5678
                       </p>
                     </div>
                     <span className="font-bold tabular-nums text-on-surface shrink-0">
@@ -102,32 +105,64 @@ export default function LandingPage() {
                     </span>
                   </div>
                 </div>
+                <div className="flex items-baseline justify-between gap-2 pt-2 border-t border-outline-variant text-xs">
+                  <span className="text-on-surface-variant">Total</span>
+                  <span className="font-bold tabular-nums text-on-surface">₦23,000,000</span>
+                </div>
               </div>
 
-              {/* Grounded product UI card: Quarantine & ledger split */}
-              <div className="absolute bottom-14 left-4 z-20 w-[244px] rounded-[12px] bg-surface-container-lowest text-on-surface border border-outline-variant p-3.5 shadow-elevated">
+              {/* Bottom-left card: Reconciliation Metrics */}
+              <div className="absolute bottom-6 left-0 z-20 w-[224px] xl:w-[244px] rounded-[12px] bg-surface-container-lowest text-on-surface border border-outline-variant p-3.5 shadow-elevated">
+                <p className="text-xs font-semibold text-on-surface mb-2.5">
+                  Reconciliation Metrics
+                </p>
                 <div className="grid grid-cols-2 divide-x divide-outline-variant">
                   <div className="pr-3">
                     <p className="text-[11px] text-on-surface-variant">Verified</p>
-                    <p className="text-lg font-bold tabular-nums text-success mt-0.5">141</p>
+                    <div className="flex items-center gap-1.5 mt-0.5">
+                      <p className="text-lg font-bold tabular-nums text-success">141</p>
+                      <TrendingUp className="w-3.5 h-3.5 text-success" aria-hidden="true" />
+                    </div>
                   </div>
                   <div className="pl-3">
                     <p className="text-[11px] text-on-surface-variant">Quarantined</p>
-                    <p className="text-lg font-bold tabular-nums text-tertiary mt-0.5">53</p>
+                    <div className="flex items-center gap-1.5 mt-0.5">
+                      <p className="text-lg font-bold tabular-nums text-tertiary">53</p>
+                      <AlertTriangle className="w-3.5 h-3.5 text-tertiary" aria-hidden="true" />
+                    </div>
                   </div>
                 </div>
-                <p className="text-[11px] text-on-surface-variant mt-2 pt-2 border-t border-outline-variant">
+                <p className="text-[11px] text-on-surface-variant mt-2.5 pt-2 border-t border-outline-variant">
                   Duplicates &amp; malformed alerts isolated
                 </p>
               </div>
 
-              {/* Larger bottom-anchored portrait */}
-              <div className="absolute right-0 bottom-0 w-[340px] xl:w-[380px] h-full">
+              {/* Middle-right card: Upload Alert Email (clear of portrait and bottom cutout) */}
+              <div className="absolute bottom-24 right-0 z-30 w-[216px] xl:w-[236px] rounded-[12px] bg-surface-container-lowest text-on-surface border border-outline-variant p-3.5 shadow-elevated space-y-2.5">
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-on-surface">Upload Alert Email</p>
+                    <p className="text-[11px] font-mono text-on-surface-variant truncate mt-0.5">
+                      .csv · .mbox · .png
+                    </p>
+                  </div>
+                  <span className="w-8 h-8 rounded-[8px] bg-surface-container-low border border-outline-variant text-primary inline-flex items-center justify-center shrink-0">
+                    <FileUp className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 pt-2 border-t border-outline-variant text-[11px] font-medium text-on-surface">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" aria-hidden="true" />
+                  <span>Reconciled deterministically</span>
+                </div>
+              </div>
+
+              {/* Full-size bottom-anchored portrait */}
+              <div className="absolute left-1/2 -translate-x-1/2 bottom-0 w-[340px] xl:w-[380px] h-full pointer-events-none">
                 <Image
                   src={PUBLIC_IMAGES.HERO_LADY}
                   alt="Finance executive reviewing Ark Treasury alerts"
                   fill
-                  sizes="380px"
+                  sizes="(min-width: 1280px) 380px, 340px"
                   priority
                   className="object-contain object-bottom"
                 />
@@ -147,6 +182,65 @@ export default function LandingPage() {
           <path d="M0 96H420V0H210C156 0 128 16 98 54C74 84 42 96 0 96Z" fill="currentColor" />
         </svg>
       </div>
+
+      {/* Mobile & tablet snapshot strip (kept out of mobile hero so above-the-fold stays clean) */}
+      <section
+        aria-label="Treasury snapshot"
+        className="lg:hidden max-w-6xl w-full mx-auto px-4 sm:px-6 pt-8"
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="rounded-[12px] bg-surface-container-lowest text-on-surface border border-outline-variant p-4 space-y-2.5">
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-outline-variant">
+              <span className="text-xs font-semibold text-on-surface">Opening Balances</span>
+              <span className="px-2 py-0.5 rounded-[6px] bg-surface-container-low text-[11px] font-mono font-medium text-on-surface-variant">
+                WAT
+              </span>
+            </div>
+            <div className="flex items-baseline justify-between gap-2 text-xs">
+              <span className="text-on-surface-variant">2 monitored accounts</span>
+              <span className="font-bold tabular-nums text-on-surface">₦23,000,000</span>
+            </div>
+          </div>
+
+          <div className="rounded-[12px] bg-surface-container-lowest text-on-surface border border-outline-variant p-4">
+            <p className="text-xs font-semibold text-on-surface mb-2">Reconciliation Metrics</p>
+            <div className="grid grid-cols-2 divide-x divide-outline-variant">
+              <div className="pr-3">
+                <p className="text-[11px] text-on-surface-variant">Verified</p>
+                <div className="flex items-center gap-1.5 mt-0.5">
+                  <p className="text-base font-bold tabular-nums text-success">141</p>
+                  <TrendingUp className="w-3.5 h-3.5 text-success" aria-hidden="true" />
+                </div>
+              </div>
+              <div className="pl-3">
+                <p className="text-[11px] text-on-surface-variant">Quarantined</p>
+                <div className="flex items-center gap-1.5 mt-0.5">
+                  <p className="text-base font-bold tabular-nums text-tertiary">53</p>
+                  <AlertTriangle className="w-3.5 h-3.5 text-tertiary" aria-hidden="true" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-[12px] bg-surface-container-lowest text-on-surface border border-outline-variant p-4 space-y-2.5">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-on-surface">Upload Alert Email</p>
+                <p className="text-[11px] font-mono text-on-surface-variant truncate mt-0.5">
+                  .csv · .mbox · .png
+                </p>
+              </div>
+              <span className="w-8 h-8 rounded-[8px] bg-surface-container-low border border-outline-variant text-primary inline-flex items-center justify-center shrink-0">
+                <FileUp className="w-4 h-4" aria-hidden="true" />
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 pt-2 border-t border-outline-variant text-[11px] font-medium text-on-surface">
+              <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" aria-hidden="true" />
+              <span>Reconciled deterministically</span>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <WorkflowCarousel />
 
