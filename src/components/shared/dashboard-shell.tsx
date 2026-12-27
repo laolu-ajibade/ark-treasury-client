@@ -116,34 +116,51 @@ export function DashboardShell({ children }: DashboardShellProps) {
   const renderNavContent = (collapsed: boolean) => (
     <div className={`flex flex-col justify-between h-full ${collapsed ? "p-3" : "p-4"}`}>
       <div className="space-y-6">
-        <div
-          className={`flex items-center pt-1 ${
-            collapsed ? "flex-col gap-3" : "justify-between gap-2 px-1"
-          }`}
-        >
-          <Link
-            href={ROUTES.DASHBOARD}
-            title="Ark Treasury"
-            className="block shrink-0 focus-visible:outline-2 focus-visible:outline-primary rounded-[10px]"
-          >
-            <ArkLogo variant="primary" compact={collapsed} />
-          </Link>
+        {collapsed ? (
+          <div className="flex justify-center pt-1">
+            <div className="group relative w-9 h-9">
+              <Link
+                href={ROUTES.DASHBOARD}
+                title="Ark Treasury"
+                className="block w-9 h-9 rounded-[10px] transition-opacity duration-150 group-hover:opacity-0 group-focus-within:opacity-0 focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                <ArkLogo variant="primary" compact />
+              </Link>
 
-          <button
-            type="button"
-            onClick={toggleSidebar}
-            aria-label={collapsed ? "Expand sidebar" : "Minimize sidebar"}
-            aria-expanded={!collapsed}
-            title={collapsed ? "Expand sidebar" : "Minimize sidebar"}
-            className="hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-primary"
-          >
-            {collapsed ? (
-              <PanelLeftOpen className="w-4 h-4" />
-            ) : (
+              <button
+                type="button"
+                onClick={toggleSidebar}
+                aria-label="Expand sidebar"
+                aria-expanded={false}
+                title="Expand sidebar"
+                className="hidden lg:inline-flex absolute inset-0 items-center justify-center rounded-[10px] border border-primary bg-surface-container-low text-on-surface hover:text-primary opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                <PanelLeftOpen className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between gap-2 px-1 pt-1">
+            <Link
+              href={ROUTES.DASHBOARD}
+              title="Ark Treasury"
+              className="block shrink-0 focus-visible:outline-2 focus-visible:outline-primary rounded-[10px]"
+            >
+              <ArkLogo variant="primary" />
+            </Link>
+
+            <button
+              type="button"
+              onClick={toggleSidebar}
+              aria-label="Minimize sidebar"
+              aria-expanded={true}
+              title="Minimize sidebar"
+              className="hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-primary"
+            >
               <PanelLeftClose className="w-4 h-4" />
-            )}
-          </button>
-        </div>
+            </button>
+          </div>
+        )}
 
         <nav aria-label="Treasury navigation" className="space-y-1.5">
           {NAV_ITEMS.map((item) => {
