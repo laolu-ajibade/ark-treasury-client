@@ -1,4 +1,4 @@
-import type { NoahMascotProps } from "@/types";
+import type { FrancaMascotProps } from "@/types";
 
 const SIZE_CLASSES: Record<"sm" | "md" | "lg", string> = {
   sm: "w-5 h-5",
@@ -7,9 +7,9 @@ const SIZE_CLASSES: Record<"sm" | "md" | "lg", string> = {
 };
 
 /**
- * Playful Noah AI mascot icon with idle (smiling) and thinking (headphones + laptop) states.
+ * Playful Franca AI mascot icon with idle (smiling) and thinking (headphones + laptop) states.
  */
-export function NoahMascot({ size = "sm", variant = "idle", className = "" }: NoahMascotProps) {
+export function FrancaMascot({ size = "sm", variant = "idle", className = "" }: FrancaMascotProps) {
   const sizeClass = SIZE_CLASSES[size];
 
   if (variant === "thinking") {

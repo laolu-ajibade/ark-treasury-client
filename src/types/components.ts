@@ -168,7 +168,7 @@ export interface DateRangePickerProps {
   onApply: (from: string, to: string) => void;
 }
 
-export interface NoahMascotProps {
+export interface FrancaMascotProps {
   size?: "sm" | "lg" | "md";
   variant?: "idle" | "thinking";
   className?: string;

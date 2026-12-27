@@ -53,9 +53,6 @@ export default function LoginPage() {
               <ArkLogo variant="primary" />
             </Link>
             <h1 className="text-2xl font-semibold text-on-surface">Welcome back</h1>
-            <p className="text-sm text-on-surface-variant">
-              Sign in with your email and password to open the treasury workspace.
-            </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">

@@ -1,7 +1,7 @@
 "use client";
 
 import { ArkLogo } from "@/components/shared/ark-logo";
-import { NoahMascot } from "@/components/shared/noah-mascot";
+import { FrancaMascot } from "@/components/shared/franca-mascot";
 import { PortalLoadingState } from "@/components/shared/portal-loading-state";
 import { ROUTES } from "@/constants";
 import { BLOG_POSTS } from "@/constants/blog";
@@ -30,8 +30,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-function NoahNavIcon({ className }: { className?: string }) {
-  return <NoahMascot size="sm" className={className} />;
+function FrancaNavIcon({ className }: { className?: string }) {
+  return <FrancaMascot size="sm" className={className} />;
 }
 
 const NAV_ITEMS = [
@@ -40,7 +40,7 @@ const NAV_ITEMS = [
   { href: ROUTES.INGESTION, label: "Email Ingestion", icon: UploadCloud },
   { href: ROUTES.QUARANTINE, label: "Quarantine Queue", icon: FileWarning },
   { href: ROUTES.ALERTS, label: "Risk Alerts", icon: AlertTriangle },
-  { href: ROUTES.COPILOT, label: "Noah", icon: NoahNavIcon },
+  { href: ROUTES.COPILOT, label: "Franca", icon: FrancaNavIcon },
   { href: ROUTES.AUDIT, label: "Audit Log", icon: ClipboardList },
 ] as const;
 
@@ -206,8 +206,8 @@ export function DashboardShell({ children }: DashboardShellProps) {
             <p className="font-semibold mb-1">Ark Treasury Quick Guide</p>
             <p className="text-inverse-on-surface/85">
               Upload bank alert exports (.mbox, .csv, or screenshots) to reconcile NGN balances in
-              WAT, quarantine bad emails, monitor risk alerts, and ask Noah. Click for step-by-step
-              instructions.
+              WAT, quarantine bad emails, monitor risk alerts, and ask Franca. Click for
+              step-by-step instructions.
             </p>
           </div>
 
@@ -248,23 +248,28 @@ export function DashboardShell({ children }: DashboardShellProps) {
           sidebarCollapsed ? "lg:pl-20" : "lg:pl-64"
         }`}
       >
-        <header className="sticky top-0 z-30 h-14 lg:h-16 px-4 sm:px-6 lg:px-8 bg-surface-container-low/95 lg:bg-background/95 backdrop-blur-xs flex items-center justify-between gap-4 print:hidden">
-          <div className="flex items-center gap-3 min-w-0">
-            <Link href={ROUTES.DASHBOARD} className="lg:hidden shrink-0">
-              <ArkLogo variant="primary" />
+        <header className="sticky top-0 z-30 h-14 lg:h-16 px-4 sm:px-6 lg:px-8 bg-surface-container-low/95 lg:bg-background/95 backdrop-blur-xs flex items-center justify-between gap-3 sm:gap-4 print:hidden">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <Link href={ROUTES.DASHBOARD} className="lg:hidden shrink-0" aria-label="Ark Treasury">
+              <span className="sm:hidden">
+                <ArkLogo variant="primary" compact />
+              </span>
+              <span className="hidden sm:inline-flex">
+                <ArkLogo variant="primary" />
+              </span>
             </Link>
 
             <Link
               href={`${ROUTES.COPILOT}?expanded=1`}
-              aria-label="Ask Noah"
+              aria-label="Ask Franca"
               className="min-h-9 inline-flex items-center gap-2 text-sm font-bold text-primary hover:text-primary-container transition-colors shrink-0"
             >
-              <NoahMascot size="sm" />
-              <span>Ask Noah</span>
+              <FrancaMascot size="sm" />
+              <span>Ask Franca</span>
             </Link>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             {pathname !== ROUTES.DASHBOARD ? (
               <Link
                 href={ROUTES.INGESTION}
@@ -494,11 +499,11 @@ export function DashboardShell({ children }: DashboardShellProps) {
               </li>
               <li className="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
                 <p className="font-semibold text-on-surface">
-                  4. Monitor Risk Alerts &amp; Ask Noah
+                  4. Monitor Risk Alerts &amp; Ask Franca
                 </p>
                 <p className="text-on-surface-variant mt-0.5">
                   Acknowledge or resolve threshold alerts in <strong>Risk Alerts</strong>, and ask{" "}
-                  <strong>Noah</strong> questions backed by ledger citations.
+                  <strong>Franca</strong> questions backed by ledger citations.
                 </p>
               </li>
             </ol>

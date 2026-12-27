@@ -1,7 +1,7 @@
 "use client";
 
+import { FrancaMascot } from "@/components/shared/franca-mascot";
 import { MetricCard } from "@/components/shared/metric-card";
-import { NoahMascot } from "@/components/shared/noah-mascot";
 import { PortalLoadingState } from "@/components/shared/portal-loading-state";
 import { SourceEmailDrawer } from "@/components/shared/source-email-drawer";
 import {
@@ -31,7 +31,7 @@ import {
 import { useSearchParams } from "next/navigation";
 import { type FormEvent, Suspense, useEffect, useRef, useState } from "react";
 
-interface NoahPromptItem {
+interface FrancaPromptItem {
   title: string;
   subtitle: string;
   prompt: string;
@@ -45,7 +45,7 @@ interface ChatTurn {
   result?: IntelligenceAnswer;
 }
 
-const PROMPT_SETS: ReadonlyArray<ReadonlyArray<NoahPromptItem>> = [
+const PROMPT_SETS: ReadonlyArray<ReadonlyArray<FrancaPromptItem>> = [
   [
     {
       title: "Why did Alpha Commodities drop below its liquidity floor?",
@@ -100,7 +100,7 @@ const PROMPT_SETS: ReadonlyArray<ReadonlyArray<NoahPromptItem>> = [
   ],
 ];
 
-function PromptIcon({ type }: { type: NoahPromptItem["icon"] }) {
+function PromptIcon({ type }: { type: FrancaPromptItem["icon"] }) {
   if (type === "alert") return <AlertTriangle className="w-4 h-4" />;
   if (type === "chart") return <BarChart3 className="w-4 h-4" />;
   if (type === "wallet") return <Wallet className="w-4 h-4" />;
@@ -456,7 +456,7 @@ function CopilotContent() {
         </>
       ) : null}
 
-      {/* Noah Chat Workspace */}
+      {/* Franca Chat Workspace */}
       <section
         className={`bg-surface-container-lowest border border-outline-variant rounded-[16px] p-5 sm:p-8 flex flex-col gap-6 print:hidden ${
           isExpanded ? "min-h-[calc(100vh-9rem)]" : ""
@@ -468,7 +468,7 @@ function CopilotContent() {
               {turns[0]?.timestamp}
             </span>
           ) : (
-            <span className="text-xs font-bold text-primary">Noah Chat</span>
+            <span className="text-xs font-bold text-primary">Franca Chat</span>
           )}
           <div className="flex items-center gap-3">
             {turns.length > 0 ? (
@@ -502,7 +502,7 @@ function CopilotContent() {
             <>
               <div className="text-center space-y-2.5 pt-2">
                 <div className="flex justify-center">
-                  <NoahMascot size="lg" />
+                  <FrancaMascot size="lg" />
                 </div>
                 <h2 className="text-xl font-semibold text-on-surface">
                   What do you want to know about your treasury?
@@ -580,10 +580,10 @@ function CopilotContent() {
                     </div>
                   </div>
 
-                  {/* Noah reply (left) */}
+                  {/* Franca reply (left) */}
                   <div className="flex items-end gap-2.5">
                     <div className="w-9 h-9 rounded-full bg-surface-container-lowest border border-outline-variant flex items-center justify-center shrink-0">
-                      <NoahMascot size="md" variant={!turn.result ? "thinking" : "idle"} />
+                      <FrancaMascot size="md" variant={!turn.result ? "thinking" : "idle"} />
                     </div>
 
                     {!turn.result ? (
@@ -664,13 +664,13 @@ function CopilotContent() {
             className="rounded-full border border-outline-variant bg-surface-container-lowest pl-5 pr-2 py-1.5 flex items-center gap-2 shadow-card focus-within:border-primary transition-colors"
           >
             <label htmlFor="copilot-input" className="sr-only">
-              Ask Noah
+              Ask Franca
             </label>
             <input
               id="copilot-input"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder="Ask Noah..."
+              placeholder="Ask Franca..."
               className="flex-1 min-w-0 bg-transparent text-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none"
             />
             <button
@@ -696,7 +696,7 @@ function CopilotContent() {
 
 export default function CopilotPage() {
   return (
-    <Suspense fallback={<PortalLoadingState variant="centered" label="Loading Noah..." />}>
+    <Suspense fallback={<PortalLoadingState variant="centered" label="Loading Franca..." />}>
       <CopilotContent />
     </Suspense>
   );

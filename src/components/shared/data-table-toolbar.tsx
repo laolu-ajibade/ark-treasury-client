@@ -50,9 +50,9 @@ export function DataTableToolbar({
   };
 
   return (
-    <div className="border-b border-outline-variant px-4 py-3 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2">
-      {/* Left + Center Controls */}
-      <div className="flex flex-wrap xl:flex-nowrap items-center gap-2 flex-1 min-w-0">
+    <div className="border-b border-outline-variant px-3 sm:px-4 py-3 flex flex-wrap xl:flex-nowrap items-center gap-2">
+      {/* Sort + Search */}
+      <div className="flex items-center gap-2 flex-1 min-w-[180px] sm:max-w-xs order-1">
         <button
           type="button"
           onClick={onToggleSort}
@@ -68,7 +68,7 @@ export function DataTableToolbar({
         </button>
 
         {onSearchChange ? (
-          <div className="relative flex-1 min-w-[130px] max-w-xs">
+          <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 text-outline absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
@@ -80,30 +80,38 @@ export function DataTableToolbar({
             />
           </div>
         ) : null}
-
-        {filters.map((filter) => (
-          <div key={filter.id} className="relative shrink-0">
-            <select
-              aria-label={filter.ariaLabel}
-              value={filter.value}
-              onChange={(e) => filter.onChange(e.target.value)}
-              className="h-9 appearance-none rounded-md border border-outline-variant bg-surface-container-low pl-3 pr-8 text-xs font-medium text-on-surface cursor-pointer hover:bg-surface-container transition-colors focus:outline-none"
-            >
-              {filter.options.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="w-3.5 h-3.5 text-on-surface-variant pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
-          </div>
-        ))}
-
-        {extraControls}
       </div>
 
+      {/* Filters + Extra Controls */}
+      {filters.length > 0 || extraControls ? (
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:flex-1 order-3 sm:order-2">
+          {filters.map((filter) => (
+            <div
+              key={filter.id}
+              className="relative flex-1 sm:flex-initial min-w-[120px] sm:min-w-0"
+            >
+              <select
+                aria-label={filter.ariaLabel}
+                value={filter.value}
+                onChange={(e) => filter.onChange(e.target.value)}
+                className="w-full sm:w-auto h-9 appearance-none rounded-md border border-outline-variant bg-surface-container-low pl-3 pr-8 text-xs font-medium text-on-surface cursor-pointer hover:bg-surface-container transition-colors focus:outline-none"
+              >
+                {filter.options.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="w-3.5 h-3.5 text-on-surface-variant pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+            </div>
+          ))}
+
+          {extraControls}
+        </div>
+      ) : null}
+
       {/* Right Controls */}
-      <div className="flex items-center gap-1.5 shrink-0">
+      <div className="flex items-center gap-1.5 shrink-0 order-2 sm:order-3 ml-auto">
         {viewAllHref ? (
           <Link
             href={viewAllHref}
