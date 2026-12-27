@@ -1,5 +1,6 @@
 "use client";
 
+import { ArkMark } from "@/components/shared/ark-logo";
 import { PUBLIC_IMAGES, ROUTES } from "@/constants";
 import type { AuthPanelProps } from "@/types";
 import Image from "next/image";
@@ -54,34 +55,7 @@ export function AuthPanel({ headline }: AuthPanelProps) {
           aria-label="Back to Ark Treasury home"
           className="absolute top-2.5 left-2.5 xl:top-3 xl:left-3 z-20 w-11 h-11 xl:w-14 xl:h-14 rounded-[12px] xl:rounded-[14px] bg-primary hover:bg-primary-container text-on-primary inline-flex items-center justify-center transition-colors duration-150 ease-out"
         >
-          <svg
-            width="30"
-            height="30"
-            viewBox="0 0 24 24"
-            fill="none"
-            aria-hidden="true"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M4 18.5L10.6 5.5C11.15 4.42 12.85 4.42 13.4 5.5L20 18.5"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M7.5 14.5H16.5"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-            />
-            <path
-              d="M10.2 18.5H13.8"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-            />
-          </svg>
+          <ArkMark size={30} />
         </Link>
 
         {/* Smooth bottom gradient scrim fading seamlessly into solid dark */}
