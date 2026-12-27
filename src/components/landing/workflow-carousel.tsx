@@ -3,10 +3,11 @@
 import { PUBLIC_IMAGES } from "@/constants";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const WORKFLOW_ITEMS = [
   {
+    id: "ledger",
     tag: "ACCOUNT REGISTRY & LEDGER",
     title: "Chronological NGN balances with source email proof.",
     description:
@@ -14,6 +15,7 @@ const WORKFLOW_ITEMS = [
     image: PUBLIC_IMAGES.WORKFLOW_1,
   },
   {
+    id: "quarantine",
     tag: "DATA QUALITY QUARANTINE",
     title: "Isolate duplicates, failed attempts, and unreadable alerts.",
     description:
@@ -21,6 +23,7 @@ const WORKFLOW_ITEMS = [
     image: PUBLIC_IMAGES.WORKFLOW_2,
   },
   {
+    id: "intelligence",
     tag: "GROUNDED AI INTELLIGENCE",
     title: "Ask plain English questions backed by verified records.",
     description:
@@ -33,7 +36,7 @@ export function WorkflowCarousel() {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const scrollToIndex = (nextIdx: number) => {
+  const scrollToIndex = useCallback((nextIdx: number) => {
     const clamped = Math.max(0, Math.min(WORKFLOW_ITEMS.length - 1, nextIdx));
     setActiveIndex(clamped);
     const container = scrollRef.current;
@@ -45,7 +48,20 @@ export function WorkflowCarousel() {
         behavior: "smooth",
       });
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const syncFromHash = () => {
+      const hash = window.location.hash.replace("#", "");
+      const idx = WORKFLOW_ITEMS.findIndex((item) => item.id === hash);
+      if (idx !== -1) {
+        scrollToIndex(idx);
+      }
+    };
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, [scrollToIndex]);
 
   return (
     <section id="features" className="py-16 lg:py-24 overflow-hidden space-y-8">
@@ -111,8 +127,8 @@ export function WorkflowCarousel() {
         </div>
       </div>
 
-      {/* Horizontal carousel on mobile/tablet; balanced 3-column grid on large screens */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+      {/* Horizontal carousel on mobile/tablet; balanced 3-column grid with minimal side padding on large screens */}
+      <div className="w-full px-4 sm:px-6">
         <div
           ref={scrollRef}
           className="flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -120,7 +136,8 @@ export function WorkflowCarousel() {
           {WORKFLOW_ITEMS.map((item) => (
             <article
               key={item.tag}
-              className="snap-start shrink-0 w-[85vw] sm:w-[460px] lg:w-auto h-[360px] sm:h-[400px] lg:h-[420px] rounded-[16px] overflow-hidden relative bg-on-background text-on-primary border border-outline-variant"
+              id={item.id}
+              className="scroll-mt-20 snap-start shrink-0 w-[85vw] sm:w-[460px] lg:w-auto h-[360px] sm:h-[400px] lg:h-[420px] rounded-[16px] overflow-hidden relative bg-on-background text-on-primary border border-outline-variant"
             >
               <Image
                 src={item.image}

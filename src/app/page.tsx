@@ -33,7 +33,7 @@ export default function LandingPage() {
             aria-label="Primary"
             className="hidden md:flex items-center gap-8 text-sm font-medium"
           >
-            <a href="#features" className="hover:opacity-80">
+            <a href="#ledger" className="hover:opacity-80">
               Ledger
             </a>
             <a href="#quarantine" className="hover:opacity-80">
