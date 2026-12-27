@@ -12,6 +12,7 @@ import { getInitials } from "@/utils/text";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
+  Bell,
   Building2,
   ChevronDown,
   ClipboardList,
@@ -280,6 +281,22 @@ export function DashboardShell({ children }: DashboardShellProps) {
                 <UploadCloud className="w-5 h-5" />
               </Link>
             ) : null}
+
+            <button
+              type="button"
+              disabled
+              aria-label="Notifications (coming soon)"
+              title="Notifications (coming soon)"
+              className="relative min-h-10 min-w-10 inline-flex items-center justify-center rounded-full text-on-surface-variant/70 cursor-not-allowed"
+            >
+              <Bell className="w-5 h-5" />
+              <span
+                aria-hidden="true"
+                className="absolute top-1.5 right-1.5 min-w-4 h-4 px-1 rounded-full bg-primary text-on-primary text-[10px] font-bold leading-4 text-center"
+              >
+                1
+              </span>
+            </button>
 
             <div ref={profileMenuRef} className="relative">
               <button

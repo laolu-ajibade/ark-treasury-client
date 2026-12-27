@@ -157,3 +157,6 @@ npm run dev
 - **Planned Future Enhancements — Bank Logos Alongside Bank Names:**
   - Currently, monitored accounts display the institution's `bankName` and masked suffix (`*1234`, `*5678`) in plain typography.
   - In a future iteration, each registered bank (e.g., Wema Bank, Stanbic Bank, and custom Nigerian/international banks) can be paired with an official or verified bank logo mark (`bankLogoUrl` or local SVG registry keyed by bank/CBN code) across **Monitored accounts**, **Account Registry**, and **Ledger** rows for faster visual scanning.
+- **Planned Future Enhancements — In-App Notification Center:**
+  - Currently, the header displays a dormant notification bell badge (`1`) between the import action and profile menu as a visual placeholder, while risk alerts are surfaced on `/alerts` and via consolidated Resend emails.
+  - In a future iteration, clicking the bell will open a live in-app notification popover backed by a persistent `Notification` table and Server-Sent Events (SSE) / React Query polling, showing unread risk alerts, completed ingestion batches, and quarantine summaries with mark-as-read and deep-link navigation.

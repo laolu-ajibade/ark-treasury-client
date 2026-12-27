@@ -14,12 +14,11 @@ import {
   FolderOpen,
   HardDrive,
   Image as ImageIcon,
-  Loader2,
   Mail,
   UploadCloud,
   X,
 } from "lucide-react";
-import { type DragEvent, type FormEvent, useRef, useState } from "react";
+import { type DragEvent, type FormEvent, useEffect, useRef, useState } from "react";
 
 function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -42,6 +41,20 @@ export default function IngestionPage() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [page, setPage] = useState(1);
+  const [ingestProgress, setIngestProgress] = useState(0);
+
+  useEffect(() => {
+    if (!uploadMutation.isPending) return;
+    setIngestProgress(14);
+    const timer = window.setInterval(() => {
+      setIngestProgress((prev) => {
+        if (prev >= 92) return prev;
+        const step = prev < 45 ? 11 : prev < 75 ? 6 : 2;
+        return Math.min(92, prev + step);
+      });
+    }, 350);
+    return () => window.clearInterval(timer);
+  }, [uploadMutation.isPending]);
 
   const batchList = batches ?? [];
   const totalPages = Math.max(1, Math.ceil(batchList.length / TABLE_CONFIG.DEFAULT_PAGE_SIZE));
@@ -98,12 +111,20 @@ export default function IngestionPage() {
       return;
     }
 
-    const result = await uploadMutation.mutateAsync(selectedFile);
-    showToast(
-      "success",
-      `Ingested ${result.postedCount} verified, ${result.quarantinedCount} quarantined, ${result.skippedDuplicateCount} skipped duplicates.`,
-    );
-    handleClearFile();
+    try {
+      const result = await uploadMutation.mutateAsync(selectedFile);
+      setIngestProgress(100);
+      showToast(
+        "success",
+        `Ingested ${result.postedCount} verified, ${result.quarantinedCount} quarantined, ${result.skippedDuplicateCount} skipped duplicates.`,
+      );
+      window.setTimeout(() => {
+        setIngestProgress(0);
+      }, 400);
+      handleClearFile();
+    } catch {
+      setIngestProgress(0);
+    }
   };
 
   return (
@@ -259,24 +280,53 @@ export default function IngestionPage() {
         </div>
 
         <div className="px-5 sm:px-6 py-3.5 border-t border-outline-variant bg-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <p className="text-xs text-on-surface-variant">
-            {uploadMutation.isPending
-              ? "Parsing emails, normalizing timestamps to WAT, and updating ledgers..."
-              : selectedFile
+          {uploadMutation.isPending || ingestProgress > 0 ? (
+            <div className="flex-1 min-w-0 space-y-1.5">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="font-medium text-on-surface truncate">
+                  {ingestProgress < 35
+                    ? "Uploading export..."
+                    : ingestProgress < 70
+                      ? "Parsing & deduplicating emails..."
+                      : ingestProgress < 100
+                        ? "Reconciling WAT running balances..."
+                        : "Ingestion complete"}
+                </span>
+                <span className="font-mono tabular-nums text-primary font-semibold shrink-0">
+                  {ingestProgress}%
+                </span>
+              </div>
+              <div
+                role="progressbar"
+                tabIndex={-1}
+                aria-label="Email export ingestion progress"
+                aria-valuenow={ingestProgress}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                className="w-full h-2 rounded-full bg-surface-container-high overflow-hidden"
+              >
+                <div
+                  className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out"
+                  style={{ width: `${ingestProgress}%` }}
+                />
+              </div>
+            </div>
+          ) : (
+            <p className="text-xs text-on-surface-variant">
+              {selectedFile
                 ? "Duplicates are automatically skipped; unmapped or malformed emails are quarantined."
                 : "Select or drop an export file above to begin ingestion."}
-          </p>
+            </p>
+          )}
           <button
             type="submit"
             disabled={!selectedFile || uploadMutation.isPending}
             className="min-h-11 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-xs font-semibold transition-colors duration-150 ease-out cursor-pointer disabled:opacity-50 shrink-0"
           >
-            {uploadMutation.isPending ? (
-              <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" />
-            ) : (
-              <UploadCloud className="w-4 h-4" />
-            )}
-            <span>{uploadMutation.isPending ? "Ingesting export..." : "Ingest email export"}</span>
+            <UploadCloud className="w-4 h-4" />
+            <span>
+              {uploadMutation.isPending ? `Ingesting (${ingestProgress}%)` : "Ingest email export"}
+            </span>
           </button>
         </div>
       </form>
