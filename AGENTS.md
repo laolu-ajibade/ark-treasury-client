@@ -69,7 +69,7 @@ AFTER EVERY CODE CHANGE, WITHOUT EXCEPTION, YOU MUST:
   - **Estimated vs. Bank-Reported Balances:** Always display `Estimated Balance` (computed from opening balance + verified transactions) and `Bank-Reported Balance` (from email alerts) as distinct fields, with any reconciliation variance clearly surfaced.
   - **Supplied Test Inputs:** Account registry records (`Alpha Commodities / Bank A *1234`, `Horizon Trading / Bank B *5678`), opening balances (`21 Dec 2026 00:00 WAT`), liquidity floors, and large outgoing thresholds are user/test-configured inputs—never AI-inferred.
   - **Quarantine Isolation:** Never render quarantined exceptions (`DUPLICATE_OR_RESEND`, `FAILED_ATTEMPT`, `INCOMPLETE_OR_UNREADABLE`, `UNMAPPED_ACCOUNT`, `NON_TRANSACTION_NOTICE`) as posted ledger balances.
-  - **Traceability:** Every verified transaction row and **Franca** (`/copilot`) citation must support inspecting the underlying `RawEmail` (headers + `text/plain` / sanitized `text/html`).
+  - **Traceability:** Every verified transaction row and **Lumi** (`/copilot`) citation must support inspecting the underlying `RawEmail` (headers + `text/plain` / sanitized `text/html`).
 
 - **RESPONSIVE DESIGN:**
   Design layouts to be responsive across Mobile (`320px+`), Tablet (`768px+`), and Desktop (`1024px+`) breakpoints using Tailwind utilities (`sm:`, `md:`, `lg:`).

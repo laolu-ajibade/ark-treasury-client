@@ -1,4 +1,4 @@
-import type { FrancaMascotProps } from "@/types";
+import type { LumiMascotProps } from "@/types";
 
 const SIZE_CLASSES: Record<"sm" | "md" | "lg", string> = {
   sm: "w-5 h-5",
@@ -7,9 +7,9 @@ const SIZE_CLASSES: Record<"sm" | "md" | "lg", string> = {
 };
 
 /**
- * Playful Franca AI mascot icon with idle (smiling) and thinking (headphones + laptop) states.
+ * Playful Lumi AI mascot icon with idle (smiling) and thinking (headphones + laptop) states.
  */
-export function FrancaMascot({ size = "sm", variant = "idle", className = "" }: FrancaMascotProps) {
+export function LumiMascot({ size = "sm", variant = "idle", className = "" }: LumiMascotProps) {
   const sizeClass = SIZE_CLASSES[size];
 
   if (variant === "thinking") {

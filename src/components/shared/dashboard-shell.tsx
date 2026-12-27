@@ -1,7 +1,7 @@
 "use client";
 
 import { ArkLogo } from "@/components/shared/ark-logo";
-import { FrancaMascot } from "@/components/shared/franca-mascot";
+import { LumiMascot } from "@/components/shared/lumi-mascot";
 import { PortalLoadingState } from "@/components/shared/portal-loading-state";
 import { ROUTES } from "@/constants";
 import { BLOG_POSTS } from "@/constants/blog";
@@ -30,8 +30,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-function FrancaNavIcon({ className }: { className?: string }) {
-  return <FrancaMascot size="sm" className={className} />;
+function LumiNavIcon({ className }: { className?: string }) {
+  return <LumiMascot size="sm" className={className} />;
 }
 
 const NAV_ITEMS = [
@@ -40,7 +40,7 @@ const NAV_ITEMS = [
   { href: ROUTES.INGESTION, label: "Email Ingestion", icon: UploadCloud },
   { href: ROUTES.QUARANTINE, label: "Quarantine Queue", icon: FileWarning },
   { href: ROUTES.ALERTS, label: "Risk Alerts", icon: AlertTriangle },
-  { href: ROUTES.COPILOT, label: "Franca", icon: FrancaNavIcon },
+  { href: ROUTES.COPILOT, label: "Lumi", icon: LumiNavIcon },
   { href: ROUTES.AUDIT, label: "Audit Log", icon: ClipboardList },
 ] as const;
 
@@ -206,8 +206,8 @@ export function DashboardShell({ children }: DashboardShellProps) {
             <p className="font-semibold mb-1">Ark Treasury Quick Guide</p>
             <p className="text-inverse-on-surface/85">
               Upload bank alert exports (.mbox, .csv, or screenshots) to reconcile NGN balances in
-              WAT, quarantine bad emails, monitor risk alerts, and ask Franca. Click for
-              step-by-step instructions.
+              WAT, quarantine bad emails, monitor risk alerts, and ask Lumi. Click for step-by-step
+              instructions.
             </p>
           </div>
 
@@ -261,11 +261,11 @@ export function DashboardShell({ children }: DashboardShellProps) {
 
             <Link
               href={`${ROUTES.COPILOT}?expanded=1`}
-              aria-label="Ask Franca"
+              aria-label="Ask Lumi"
               className="min-h-9 inline-flex items-center gap-2 text-sm font-bold text-primary hover:text-primary-container transition-colors shrink-0"
             >
-              <FrancaMascot size="sm" />
-              <span>Ask Franca</span>
+              <LumiMascot size="sm" />
+              <span>Ask Lumi</span>
             </Link>
           </div>
 
@@ -499,11 +499,11 @@ export function DashboardShell({ children }: DashboardShellProps) {
               </li>
               <li className="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
                 <p className="font-semibold text-on-surface">
-                  4. Monitor Risk Alerts &amp; Ask Franca
+                  4. Monitor Risk Alerts &amp; Ask Lumi
                 </p>
                 <p className="text-on-surface-variant mt-0.5">
                   Acknowledge or resolve threshold alerts in <strong>Risk Alerts</strong>, and ask{" "}
-                  <strong>Franca</strong> questions backed by ledger citations.
+                  <strong>Lumi</strong> questions backed by ledger citations.
                 </p>
               </li>
             </ol>
