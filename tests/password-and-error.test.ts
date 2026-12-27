@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatFieldName, humanizeValidationIssue, toUserFriendlyError } from "../src/utils/error";
+import {
+  formatFieldName,
+  humanizeValidationIssue,
+  isExternalOrBenignBrowserError,
+  toUserFriendlyError,
+} from "../src/utils/error";
 import { evaluatePasswordStrength } from "../src/utils/password";
 
 describe("evaluatePasswordStrength", () => {
@@ -37,5 +42,43 @@ describe("Human-friendly error formatting", () => {
     expect(toUserFriendlyError(new Error("PrismaClientKnownRequestError"), "Fallback")).toBe(
       "Fallback",
     );
+  });
+
+  it("ignores mobile browser injected scripts and cross-origin script errors", () => {
+    expect(isExternalOrBenignBrowserError("Can't find variable: __firefox__")).toBe(true);
+    expect(
+      isExternalOrBenignBrowserError(
+        new Error("undefined is not an object (evaluating 'window.__firefox__.reader')"),
+      ),
+    ).toBe(true);
+    expect(
+      isExternalOrBenignBrowserError(
+        new Error(
+          "undefined is not an object (evaluating 'window.ethereum.selectedAddress = undefined')",
+        ),
+      ),
+    ).toBe(true);
+    expect(isExternalOrBenignBrowserError("Script error.")).toBe(true);
+    expect(
+      isExternalOrBenignBrowserError(
+        new Error("Extension error"),
+        "webkit-masked-url://hidden/",
+        "https://ark-treasury-client.vercel.app",
+      ),
+    ).toBe(true);
+    expect(
+      isExternalOrBenignBrowserError(
+        new Error("Third party failure"),
+        "https://cdn.example.com/script.js",
+        "https://ark-treasury-client.vercel.app",
+      ),
+    ).toBe(true);
+    expect(
+      isExternalOrBenignBrowserError(
+        new Error("App crash"),
+        "https://ark-treasury-client.vercel.app/_next/static/chunks/main.js",
+        "https://ark-treasury-client.vercel.app",
+      ),
+    ).toBe(false);
   });
 });

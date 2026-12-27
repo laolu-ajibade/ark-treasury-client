@@ -71,3 +71,56 @@ export function toUserFriendlyError(
 
   return fallback;
 }
+
+const EXTERNAL_ERROR_PATTERNS = [
+  "__firefox__",
+  "window.ethereum",
+  "resizeobserver loop",
+  "webkit-masked-url://",
+  "safari-extension://",
+  "chrome-extension://",
+  "moz-extension://",
+];
+
+const EXTERNAL_SCRIPT_PREFIXES = [
+  "chrome-extension://",
+  "moz-extension://",
+  "safari-extension://",
+  "safari-web-extension://",
+  "webkit-masked-url://",
+  "user-script:",
+];
+
+/**
+ * Returns true when a global window error or rejection originates from browser-injected
+ * scripts (e.g. Brave/Firefox iOS reader or wallet shims), browser extensions, or
+ * opaque cross-origin scripts rather than first-party application code.
+ */
+export function isExternalOrBenignBrowserError(
+  err: unknown,
+  filename?: string,
+  origin?: string,
+): boolean {
+  const message = typeof err === "string" ? err : err instanceof Error ? err.message : "";
+  const lower = message.trim().toLowerCase();
+
+  if (lower === "script error." || lower === "script error") {
+    return true;
+  }
+
+  if (EXTERNAL_ERROR_PATTERNS.some((pattern) => lower.includes(pattern))) {
+    return true;
+  }
+
+  if (filename) {
+    const lowerFile = filename.toLowerCase();
+    if (EXTERNAL_SCRIPT_PREFIXES.some((prefix) => lowerFile.startsWith(prefix))) {
+      return true;
+    }
+    if (origin && origin !== "null" && !filename.startsWith(origin)) {
+      return true;
+    }
+  }
+
+  return false;
+}

@@ -2,7 +2,7 @@
 
 import { TOAST_CONFIG } from "@/constants";
 import type { ToastContextValue, ToastMessage } from "@/types";
-import { toUserFriendlyError } from "@/utils/error";
+import { isExternalOrBenignBrowserError, toUserFriendlyError } from "@/utils/error";
 import { X } from "lucide-react";
 import {
   type ReactNode,
@@ -68,11 +68,26 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       if (reason instanceof Error && reason.name === "AbortError") {
         return;
       }
+      if (isExternalOrBenignBrowserError(reason)) {
+        return;
+      }
       showError(reason, "An unexpected background error occurred.");
     };
 
     const onWindowError = (event: ErrorEvent) => {
       if (event.error instanceof Error && event.error.name === "AbortError") {
+        return;
+      }
+      if (!event.filename && event.lineno === 0 && event.colno === 0) {
+        return;
+      }
+      if (
+        isExternalOrBenignBrowserError(
+          event.error ?? event.message,
+          event.filename,
+          window.location.origin,
+        )
+      ) {
         return;
       }
       showError(event.error ?? event.message, "An unexpected application error occurred.");
