@@ -143,7 +143,7 @@ export default function LandingPage() {
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-on-surface">Upload Alert Email</p>
                     <p className="text-[11px] font-mono text-on-surface-variant truncate mt-0.5">
-                      .csv · .mbox · .png
+                      .csv, .mbox, .png
                     </p>
                   </div>
                   <span className="w-8 h-8 rounded-[8px] bg-surface-container-low border border-outline-variant text-primary inline-flex items-center justify-center shrink-0">
@@ -227,7 +227,7 @@ export default function LandingPage() {
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-on-surface">Upload Alert Email</p>
                 <p className="text-[11px] font-mono text-on-surface-variant truncate mt-0.5">
-                  .csv · .mbox · .png
+                  .csv, .mbox, .png
                 </p>
               </div>
               <span className="w-8 h-8 rounded-[8px] bg-surface-container-low border border-outline-variant text-primary inline-flex items-center justify-center shrink-0">
