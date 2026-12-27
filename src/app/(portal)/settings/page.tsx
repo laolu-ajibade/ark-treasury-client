@@ -192,15 +192,6 @@ export default function SettingsPage() {
       {/* Section 1: Account & Business Profile */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 border-b border-outline-variant pb-8">
         <div className="lg:col-span-4 space-y-5">
-          <div>
-            <h2 className="text-base font-semibold text-on-surface">
-              Account &amp; Business Profile
-            </h2>
-            <p className="text-xs text-on-surface-variant mt-1 leading-relaxed">
-              Update your operator name, organization name, email address, and profile photo.
-            </p>
-          </div>
-
           <div className="flex items-center gap-3.5 pt-1">
             <input
               ref={fileInputRef}
