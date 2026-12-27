@@ -50,8 +50,8 @@ export default function LandingPage() {
           <HeroActions />
         </header>
 
-        <section className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-20 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 space-y-6">
+        <section className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-20 lg:pt-10 lg:pb-0 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-6 space-y-6 lg:pb-16">
             <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.08]">
               Treasury clarity built for real bank exports.
             </h1>
@@ -70,16 +70,68 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="hidden lg:flex lg:col-span-6 justify-end">
-            <div className="relative w-full max-w-md h-[540px]">
-              <Image
-                src={PUBLIC_IMAGES.HERO_LADY}
-                alt="Finance executive reviewing Ark Treasury alerts"
-                fill
-                sizes="448px"
-                priority
-                className="object-contain object-bottom"
-              />
+          <div className="hidden lg:flex lg:col-span-6 justify-end items-end">
+            <div className="relative w-full max-w-xl h-[520px] xl:h-[560px]">
+              {/* Grounded product UI card: Verified NGN balances */}
+              <div className="absolute top-8 left-0 z-20 w-[264px] rounded-[12px] bg-surface-container-lowest text-on-surface border border-outline-variant p-4 shadow-elevated space-y-3">
+                <div className="flex items-center justify-between gap-2 pb-2 border-b border-outline-variant">
+                  <span className="text-xs font-semibold text-on-surface">Opening Balances</span>
+                  <span className="text-[11px] font-mono text-on-surface-variant">WAT</span>
+                </div>
+                <div className="space-y-2.5 text-xs">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-on-surface truncate">Alpha Commodities</p>
+                      <p className="text-[11px] font-mono text-on-surface-variant">
+                        Bank A · *1234
+                      </p>
+                    </div>
+                    <span className="font-bold tabular-nums text-on-surface shrink-0">
+                      ₦8,000,000
+                    </span>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-on-surface truncate">Horizon Trading</p>
+                      <p className="text-[11px] font-mono text-on-surface-variant">
+                        Bank B · *5678
+                      </p>
+                    </div>
+                    <span className="font-bold tabular-nums text-on-surface shrink-0">
+                      ₦15,000,000
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Grounded product UI card: Quarantine & ledger split */}
+              <div className="absolute bottom-14 left-4 z-20 w-[244px] rounded-[12px] bg-surface-container-lowest text-on-surface border border-outline-variant p-3.5 shadow-elevated">
+                <div className="grid grid-cols-2 divide-x divide-outline-variant">
+                  <div className="pr-3">
+                    <p className="text-[11px] text-on-surface-variant">Verified</p>
+                    <p className="text-lg font-bold tabular-nums text-success mt-0.5">141</p>
+                  </div>
+                  <div className="pl-3">
+                    <p className="text-[11px] text-on-surface-variant">Quarantined</p>
+                    <p className="text-lg font-bold tabular-nums text-tertiary mt-0.5">53</p>
+                  </div>
+                </div>
+                <p className="text-[11px] text-on-surface-variant mt-2 pt-2 border-t border-outline-variant">
+                  Duplicates &amp; malformed alerts isolated
+                </p>
+              </div>
+
+              {/* Larger bottom-anchored portrait */}
+              <div className="absolute right-0 bottom-0 w-[340px] xl:w-[380px] h-full">
+                <Image
+                  src={PUBLIC_IMAGES.HERO_LADY}
+                  alt="Finance executive reviewing Ark Treasury alerts"
+                  fill
+                  sizes="380px"
+                  priority
+                  className="object-contain object-bottom"
+                />
+              </div>
             </div>
           </div>
         </section>
@@ -90,7 +142,7 @@ export default function LandingPage() {
           viewBox="0 0 420 96"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="pointer-events-none block absolute -bottom-px -right-px z-10 w-56 sm:w-80 lg:w-[420px] h-auto text-background"
+          className="pointer-events-none block absolute -bottom-px -right-px z-20 w-56 sm:w-80 lg:w-[420px] h-auto text-background"
         >
           <path d="M0 96H420V0H210C156 0 128 16 98 54C74 84 42 96 0 96Z" fill="currentColor" />
         </svg>
