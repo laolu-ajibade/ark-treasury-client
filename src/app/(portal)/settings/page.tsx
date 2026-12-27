@@ -202,26 +202,6 @@ export default function SettingsPage() {
           </div>
 
           <div className="flex items-center gap-3.5 pt-1">
-            <div className="w-14 h-14 rounded-full overflow-hidden bg-primary text-on-primary text-base font-bold flex items-center justify-center shrink-0 border border-outline-variant">
-              {user.avatarUrl ? (
-                <img
-                  src={user.avatarUrl}
-                  alt={user.fullName}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                getInitials(name || user.fullName)
-              )}
-            </div>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-on-surface truncate">
-                {name || user.fullName}
-              </p>
-              <p className="text-xs text-on-surface-variant truncate">{email || user.email}</p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
             <input
               ref={fileInputRef}
               type="file"
@@ -233,13 +213,38 @@ export default function SettingsPage() {
               type="button"
               disabled={isUploadingAvatar}
               onClick={() => fileInputRef.current?.click()}
-              className="h-9 inline-flex items-center gap-1.5 px-3 rounded-md border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-xs font-semibold text-on-surface cursor-pointer disabled:opacity-50"
+              aria-label={isUploadingAvatar ? "Uploading profile photo" : "Upload profile photo"}
+              title={isUploadingAvatar ? "Uploading..." : "Click to upload profile photo"}
+              className="group relative w-14 h-14 rounded-full shrink-0 cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              <Camera className="w-3.5 h-3.5" />
-              <span>{isUploadingAvatar ? "Uploading..." : "Upload photo"}</span>
+              <span className="w-full h-full rounded-full overflow-hidden bg-primary text-on-primary text-base font-bold flex items-center justify-center border border-outline-variant">
+                {user.avatarUrl ? (
+                  <img
+                    src={user.avatarUrl}
+                    alt={user.fullName}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  getInitials(name || user.fullName)
+                )}
+              </span>
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-surface-container-lowest border border-outline-variant text-primary shadow-xs inline-flex items-center justify-center group-hover:bg-primary group-hover:text-on-primary transition-colors"
+              >
+                <Camera className="w-3 h-3" />
+              </span>
             </button>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-on-surface truncate">
+                {name || user.fullName}
+              </p>
+              <p className="text-xs text-on-surface-variant truncate">{email || user.email}</p>
+            </div>
+          </div>
 
-            {user.avatarUrl ? (
+          {user.avatarUrl ? (
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 disabled={isUploadingAvatar}
@@ -249,8 +254,8 @@ export default function SettingsPage() {
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Remove</span>
               </button>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
         </div>
 
         <div className="lg:col-span-8">
