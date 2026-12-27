@@ -162,7 +162,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
                 onClick={() => setMobileOpen(false)}
                 title={collapsed ? item.label : undefined}
                 aria-label={item.label}
-                className={`min-h-11 flex items-center rounded-[12px] text-sm font-bold transition-colors duration-150 ease-out ${
+                className={`min-h-11 flex items-center rounded-[12px] text-sm font-medium transition-colors duration-150 ease-out ${
                   collapsed ? "justify-center px-0" : "gap-3 px-3 py-2.5"
                 } ${
                   active
@@ -202,7 +202,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
             }}
             aria-label="How Ark Treasury works"
             title={collapsed ? "How it works" : undefined}
-            className={`w-full min-h-11 flex items-center rounded-[12px] text-sm font-bold text-on-surface hover:bg-surface-container-high hover:text-primary transition-colors cursor-pointer ${
+            className={`w-full min-h-11 flex items-center rounded-[12px] text-sm font-medium text-on-surface hover:bg-surface-container-high hover:text-primary transition-colors cursor-pointer ${
               collapsed ? "justify-center px-0" : "gap-2.5 px-3 py-2"
             }`}
           >
